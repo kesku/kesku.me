@@ -59,7 +59,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 </html>
 
 <style is:global>
-	/* Newsreader and Switzer are the two preloaded above; this is the same pair of files */
 	@font-face {
 		font-family: "Newsreader";
 		src: url("../assets/fonts/newsreader-var.woff2") format("woff2");
@@ -82,7 +81,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		font-display: swap;
 	}
 
-	/* Off screen until the keyboard reaches it */
 	.skip {
 		position: absolute;
 		left: 24px;
@@ -96,7 +94,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 </style>
 
 <script>
-	/* For whoever opens the console */
 	console.log(
 		"%chiya! I'm kesku.%c\nBut you can call me Kes.",
 		"font:600 20px Georgia,serif;color:#10a7b2",

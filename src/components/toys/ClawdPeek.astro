@@ -1,5 +1,4 @@
 ---
-// Keep the markup last in this file (see Ext.astro).
 import { Image } from "astro:assets";
 
 import clawd from "@/assets/claudecode.svg";
@@ -11,7 +10,6 @@ import "./toy.css";
 	.clawd {
 		display: inline-block;
 	}
-	/* The stage clips him at the top of the word, so he rises from behind it */
 	.clawd-stage {
 		position: absolute;
 		left: var(--x, 50%);
@@ -37,7 +35,6 @@ import "./toy.css";
 	.clawd.jump .clawd-hop {
 		animation: clawd-jump 460ms var(--ease-out);
 	}
-	/* The wobble is paused while he is down, not restarted, so it never jumps */
 	.clawd-stage img {
 		width: 100%;
 		transform-origin: 50% 100%;
@@ -112,7 +109,6 @@ import "./toy.css";
 	const hop = word?.querySelector<HTMLElement>(".clawd-hop");
 
 	if (word && stage && hop && !calm) {
-		/* He has to finish crossing before the tap lets go of him */
 		const SCUTTLE_MS = TAP_HOLD_MS - 600;
 		let walkTimer = 0;
 		let scuttleTimer = 0;
@@ -126,8 +122,6 @@ import "./toy.css";
 		const rest = (): void => {
 			resting = true;
 		};
-		/* The waddle finishes its step before it stops. The image inside has its own animation, whose
-		events also pass through here, so only the hop's own are counted. */
 		hop.addEventListener("animationiteration", (event) => {
 			if (event.target === hop && resting) word.classList.remove("walk");
 		});

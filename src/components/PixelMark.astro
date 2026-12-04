@@ -1,7 +1,5 @@
 ---
-// Whoever places it sets `--mark-size` on the mark or anything around it. A size that divides by the
-// number of pixels across keeps their edges sharp.
-// With a label it is announced as an image; without one it is decoration.
+// `--mark-size` should be a multiple of SIDE pixels, or the pixel edges blur.
 import { SIDE } from "../lib/mark";
 
 interface Props {
@@ -16,7 +14,7 @@ const { label } = Astro.props;
 	aria-label={label}
 	class="mark"
 	role={label ? "img" : undefined}
-	style={`--side:${String(SIDE)}`}><img alt="" height="6" src="/icon.svg" width="6" /></span
+	style={`--side:${String(SIDE)}`}><img alt="" height={SIDE} src="/icon.svg" width={SIDE} /></span
 >
 
 <style is:global>
@@ -29,7 +27,6 @@ const { label } = Astro.props;
 		touch-action: manipulation;
 		cursor: pointer;
 	}
-	/* Shown until the script swaps it for pixels, and for good if there is no script */
 	.mark img {
 		grid-area: 1 / 1 / -1 / -1;
 		width: 100%;
@@ -101,7 +98,6 @@ const { label } = Astro.props;
 				const turn = (degrees: number): string =>
 					`perspective(${depth}px) rotate3d(${axis},0,${String(degrees)}deg)`;
 				const own = GRID[n];
-				/* A cyan back would make the cyan pixels vanish mid-flip, so theirs is white */
 				const back = own === CYAN ? WHITE : CYAN;
 
 				flips.get(pixel)?.cancel();

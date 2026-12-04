@@ -1,5 +1,4 @@
 ---
-// Keep the markup last in this file (see Ext.astro).
 import amino from "@/assets/marks/amino.png?url";
 import discord from "@/assets/marks/discord.svg?url";
 import mcp from "@/assets/marks/mcp.svg?url";
@@ -21,7 +20,6 @@ const Tag = href ? Link : "span";
 ---
 
 <style is:global>
-	/* One transition each way, so the label can turn round halfway */
 	.peek-label {
 		position: absolute;
 		left: 0;
@@ -73,7 +71,6 @@ const Tag = href ? Link : "span";
 <script>
 	import "./toy";
 
-	/* Keep each label inside the screen */
 	for (const peek of document.querySelectorAll<HTMLElement>(".peek")) {
 		const label = peek.querySelector<HTMLElement>(".peek-label");
 		if (!label) continue;

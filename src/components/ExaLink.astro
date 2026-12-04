@@ -1,21 +1,20 @@
 ---
-// Keep the markup last in this file (see Ext.astro).
 import Ext from "@/components/Ext.astro";
 
 interface Props {
 	text: string;
 }
 
-// The last word and the mark are kept together, so the mark can never start a line by itself.
 const words = Astro.props.text.split(" ");
 const last = words.pop();
 ---
 
 <style is:global>
 	.exa-link {
+		--exa-blue: #1818eb;
 		padding: var(--fill-lift) 0.22em 0;
 		background:
-			linear-gradient(#1818eb, #1818eb) no-repeat 0 0 / 0% 100%,
+			linear-gradient(var(--exa-blue), var(--exa-blue)) no-repeat 0 0 / 0% 100%,
 			var(--cyan);
 		color: #000;
 		transition:
@@ -26,10 +25,10 @@ const last = words.pop();
 		white-space: nowrap;
 	}
 	.exa-mark {
+		--cap-height: 0.7em;
 		display: inline-block;
 		width: 0;
-		/* As tall as a capital letter, standing on the baseline */
-		height: 0.7em;
+		height: var(--cap-height);
 		margin-left: 0;
 		background: currentColor;
 		mask: url("../assets/marks/exa.svg") right center / auto 100% no-repeat;
@@ -40,10 +39,8 @@ const last = words.pop();
 			opacity 100ms linear;
 	}
 	@media (hover: hover) {
-		/* Once the blue has slid across, the colour underneath becomes blue too, so the white text never
-		depends on the slide alone */
 		.exa-link:hover {
-			background-color: #1818eb;
+			background-color: var(--exa-blue);
 			background-size:
 				100% 100%,
 				auto;
@@ -54,8 +51,7 @@ const last = words.pop();
 				background-color 0s linear var(--d-fast);
 		}
 		.exa-link:hover .exa-mark {
-			/* The mark is 1600 by 1526, so this is its width at that height */
-			width: calc(0.7em * 1600 / 1526);
+			width: calc(var(--cap-height) * 1600 / 1526);
 			margin-left: 0.28em;
 			opacity: 1;
 			transition:

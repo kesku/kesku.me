@@ -26,8 +26,6 @@ def site(path, label, asset):
 
 
 class DeploymentCase(unittest.TestCase):
-    """A disposable old site, served over HTTP, and a new build waiting to be published."""
-
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -70,7 +68,6 @@ class DeploymentCase(unittest.TestCase):
             return response.read()
 
 
-# The directory exchange in migrate() is a Linux system call, so these cannot run anywhere else.
 @unittest.skipUnless(sys.platform.startswith("linux"), "migration needs Linux renameat2")
 class MigrationTests(DeploymentCase):
     def migrate(self):
@@ -102,7 +99,6 @@ class MigrationTests(DeploymentCase):
 
 class PublishTests(DeploymentCase):
     def setUp(self):
-        """Lay the old site out the way a finished migration leaves it, without the Linux-only exchange."""
         super().setUp()
         release = self.root / "releases" / "original"
         release.parent.mkdir(parents=True)

@@ -1,6 +1,5 @@
-/* Switzer's licence lets this site host the font but bans passing the file on, and a public repo passes
-   it on. So the file stays out of git and Astro downloads it from Fontshare before it builds or serves.
-   https://www.fontshare.com/licenses/itf-ffl */
+/* Switzer's licence allows self-hosting but not redistribution, so the file stays out of this public
+   repo and Astro downloads it from Fontshare. https://www.fontshare.com/licenses/itf-ffl */
 
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
@@ -15,10 +14,7 @@ const isSwitzer = (bytes: Uint8Array): boolean =>
 	createHash("sha256").update(bytes).digest("hex") === SHA256;
 
 export async function fetchSwitzer(): Promise<void> {
-	const onDisk = await readFile(FILE).then(
-		(file) => Uint8Array.from(file),
-		() => null,
-	);
+	const onDisk = await readFile(FILE).catch(() => null);
 	if (onDisk && isSwitzer(onDisk)) return;
 
 	const response = await fetch(SOURCE);

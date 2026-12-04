@@ -9,7 +9,6 @@ export const siteConfig = {
 	x: { handle: `@${xHandle}`, href: `https://x.com/${xHandle}` },
 };
 
-/** The link rows of the contact board. The email row is separate, because it copies and does not link. */
 export const contacts = [
 	{ ...siteConfig.x, name: "X" },
 	{ handle: "kesku", href: "https://github.com/kesku", name: "GitHub" },

@@ -1,4 +1,3 @@
-/** My mark, six pixels a side, row by row. The live mark and the favicon are both drawn from this. */
 export const SIDE = 6;
 export const WHITE = "#fff";
 export const CYAN = "#10a7b2";

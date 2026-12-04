@@ -109,6 +109,5 @@ const { text } = Astro.props;
 		});
 	}
 
-	/* Measuring needs the real font */
 	if (h1 && !calm) void document.fonts.ready.then(() => lean(h1));
 </script>

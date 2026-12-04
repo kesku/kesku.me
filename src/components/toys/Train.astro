@@ -1,5 +1,4 @@
 ---
-// Keep the markup last in this file (see Ext.astro).
 import Link from "@/components/Link.astro";
 
 import "./toy.css";
@@ -16,6 +15,9 @@ const { href } = Astro.props;
 		display: inline-block;
 		white-space: pre;
 	}
+	.train {
+		--track: var(--cyan);
+	}
 	.train::after {
 		content: "";
 		position: absolute;
@@ -26,10 +28,9 @@ const { href } = Astro.props;
 		opacity: 0;
 		pointer-events: none;
 		background:
-			linear-gradient(var(--track, var(--cyan)), var(--track, var(--cyan))) 0 0 / 100% 1px no-repeat,
-			linear-gradient(var(--track, var(--cyan)), var(--track, var(--cyan))) 0 100% / 100% 1px
-				no-repeat,
-			repeating-linear-gradient(90deg, var(--track, var(--cyan)) 0 2px, transparent 2px 8px);
+			linear-gradient(var(--track), var(--track)) 0 0 / 100% 1px no-repeat,
+			linear-gradient(var(--track), var(--track)) 0 100% / 100% 1px no-repeat,
+			repeating-linear-gradient(90deg, var(--track) 0 2px, transparent 2px 8px);
 		transition: opacity var(--d-quick) linear;
 	}
 	.train.on {
@@ -44,7 +45,6 @@ const { href } = Astro.props;
 		animation-delay: calc(var(--i) * -41ms);
 	}
 	@media (hover: hover) {
-		/* The link fills with cyan under the pointer, so the track goes black to stay visible */
 		.train:hover {
 			--track: #000;
 		}
@@ -80,10 +80,7 @@ const { href } = Astro.props;
 <script>
 	import "./toy";
 
-	/* Split the word into letters without losing the font's kerning: measure each glyph first, then put it
-	back where it was. Each letter is compared with the first as it is now, so a line wrap halfway
-	through cannot skew it. */
-	function letters(el: HTMLElement): void {
+	function splitKeepingKerning(el: HTMLElement): void {
 		const node = el.firstChild;
 		const text = node?.nodeValue;
 		if (!node || !text) return;
@@ -119,9 +116,9 @@ const { href } = Astro.props;
 		});
 	}
 
-	/* Measuring needs the real font */
 	void document.fonts.ready.then(() => {
-		for (const train of document.querySelectorAll<HTMLElement>(".train")) letters(train);
+		for (const train of document.querySelectorAll<HTMLElement>(".train"))
+			splitKeepingKerning(train);
 	});
 </script>
 

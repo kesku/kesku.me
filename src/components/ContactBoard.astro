@@ -4,7 +4,6 @@ import Ext from "@/components/Ext.astro";
 import PixelMark from "@/components/PixelMark.astro";
 import { contacts, siteConfig } from "@/site-config";
 
-// The link rows, plus the email row.
 const rows = contacts.length + 1;
 ---
 
@@ -58,8 +57,6 @@ const rows = contacts.length + 1;
 		letter-spacing: -0.01em;
 		text-wrap: balance;
 	}
-	/* The board is its head plus one row per contact. The mark is given that same height, so the two
-	match whatever the number of rows. */
 	.band-inner {
 		--head: 36px;
 		--row: 48px;
@@ -117,7 +114,6 @@ const rows = contacts.length + 1;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	/* The last cell of a row: an arrow on a link row, the copy label on the email row */
 	.contact-go,
 	.contact .copy-label {
 		justify-self: end;
@@ -138,18 +134,16 @@ const rows = contacts.length + 1;
 			background: var(--fill);
 		}
 		.contact:hover .contact-go,
-		.contact:hover .copy-label {
+		.contact:not(.copied):hover .copy-label {
 			color: var(--ink);
 		}
 		.contact:hover .contact-go {
 			translate: 2px -2px;
 		}
 	}
-	/* After the hover rules, so "Copied" stays cyan while the pointer is still on the row */
 	.contact.copied .copy-label {
 		color: var(--cyan);
 	}
-	/* Below this the board gets too narrow beside the mark, so the mark goes underneath */
 	@media (max-width: 760px) {
 		.band-inner {
 			--mark-size: 192px;

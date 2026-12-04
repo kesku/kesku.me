@@ -1,6 +1,3 @@
-/* What every page and component shares: tokens, the reset, the type scale and buttons.
-   Anything that belongs to one feature lives in that feature's component. */
-
 :root {
 	--bg: #060909;
 	--ink: #fff;
@@ -20,9 +17,7 @@
 	--ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
 	--ease-drop: cubic-bezier(0.4, 0, 1, 1);
 
-	/* A fill behind inline text uses the font's own box: 0.72em above the baseline, 0.28em below, while
-	   capitals only reach 0.70em, so text hugs the top of its fill. This much extra on top evens it out.
-	   Padding on inline text does not move lines. */
+	/* Centres capitals in an inline fill: the font leaves 0.02em above them and 0.28em below */
 	--fill-lift: 0.2em;
 
 	color-scheme: dark;
@@ -86,7 +81,6 @@ button {
 	outline-offset: 2px;
 }
 
-/* Visually hidden, still read out. The negative margin stops its one pixel from adding to the page's size. */
 .vh {
 	position: absolute;
 	width: 1px;
@@ -102,7 +96,6 @@ button {
 	padding: 0 24px;
 }
 
-/* Every paragraph on the site is serif prose; whoever holds it sets the size */
 p {
 	font-family: var(--serif);
 	letter-spacing: 0;

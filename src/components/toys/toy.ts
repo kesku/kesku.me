@@ -1,8 +1,5 @@
-/* One switch for every word toy: `on` while a mouse is over it or the keyboard is on it, and for a moment
-   after a tap. Each toy's own style and script react to that class, or to the `toy:on` event. */
 import { hovers } from "../../lib/pointer";
 
-/** How long a tap keeps a toy on. */
 export const TAP_HOLD_MS = 1800;
 
 for (const toy of document.querySelectorAll<HTMLElement>(".toy")) {

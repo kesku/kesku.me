@@ -1,6 +1,4 @@
 ---
-// Anything slotted in sits before the label.
-// For whoever styles one from outside: the label is `.copy-label`, and the button has `copied` while it says so.
 import { siteConfig } from "@/site-config";
 
 interface Props {
@@ -19,7 +17,6 @@ const { class: extra, label } = Astro.props;
 >
 
 <style is:global>
-	/* Both labels share one cell, so the button keeps the width of the longer one */
 	.copy-label {
 		display: inline-grid;
 		justify-items: center;
@@ -50,7 +47,6 @@ const { class: extra, label } = Astro.props;
 <script>
 	const COPIED_FOR_MS = 1800;
 
-	/* Screen readers do not see the label swap, so one hidden status line tells them */
 	const status = document.createElement("span");
 	status.className = "vh";
 	status.setAttribute("role", "status");
@@ -75,7 +71,7 @@ const { class: extra, label } = Astro.props;
 		};
 
 		button.addEventListener("click", () => {
-			/* The clipboard only exists on a secure page; anywhere else, open the mail app */
+			/* navigator.clipboard is undefined outside a secure context */
 			const clipboard = navigator.clipboard as Clipboard | undefined;
 			if (clipboard) void clipboard.writeText(email).then(done, mail);
 			else mail();
