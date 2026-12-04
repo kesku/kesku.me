@@ -1,0 +1,80 @@
+---
+import { siteConfig } from "@/site-config";
+
+interface Props {
+	class?: string;
+	label: string;
+}
+
+const { class: extra, label } = Astro.props;
+---
+
+<button class:list={["copy", extra]} data-copy={siteConfig.email} type="button"
+	><slot /><span class="copy-label"
+		><span data-state="idle">{label}</span><span aria-hidden="true" data-state="done">Copied</span
+		></span
+	></button
+>
+
+<style is:global>
+	.copy-label {
+		display: inline-grid;
+		justify-items: center;
+	}
+	.copy-label > span {
+		grid-area: 1 / 1;
+		transition:
+			opacity var(--d-quick) ease-in-out,
+			translate var(--d-quick) ease-in-out,
+			filter var(--d-quick) ease-in-out;
+	}
+	.copy-label > [data-state="done"],
+	.copy.copied .copy-label > [data-state="idle"] {
+		opacity: 0;
+		translate: 0 4px;
+		filter: blur(2px);
+	}
+	.copy.copied .copy-label > [data-state="idle"] {
+		translate: 0 -4px;
+	}
+	.copy.copied .copy-label > [data-state="done"] {
+		opacity: 1;
+		translate: 0 0;
+		filter: none;
+	}
+</style>
+
+<script>
+	const COPIED_FOR_MS = 1800;
+
+	const status = document.createElement("span");
+	status.className = "vh";
+	status.setAttribute("role", "status");
+	document.body.append(status);
+
+	for (const button of document.querySelectorAll<HTMLElement>(".copy")) {
+		const email = button.dataset.copy;
+		if (!email) continue;
+		let timer = 0;
+
+		const done = (): void => {
+			button.classList.add("copied");
+			status.textContent = "Email address copied";
+			window.clearTimeout(timer);
+			timer = window.setTimeout(() => {
+				button.classList.remove("copied");
+				status.textContent = "";
+			}, COPIED_FOR_MS);
+		};
+		const mail = (): void => {
+			location.href = `mailto:${email}`;
+		};
+
+		button.addEventListener("click", () => {
+			/* navigator.clipboard is undefined outside a secure context */
+			const clipboard = navigator.clipboard as Clipboard | undefined;
+			if (clipboard) void clipboard.writeText(email).then(done, mail);
+			else mail();
+		});
+	}
+</script>

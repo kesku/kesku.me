@@ -1,0 +1,39 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+import Ext from "@/components/Ext.astro";
+
+type Props = HTMLAttributes<"a">;
+
+const { class: extra, ...rest } = Astro.props;
+---
+
+<style is:global>
+	.link {
+		padding-top: var(--fill-lift);
+		color: var(--ink);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+		text-decoration-color: var(--cyan);
+		background: linear-gradient(var(--cyan), var(--cyan)) no-repeat 0 0 / 0% 100%;
+		transition:
+			background-size var(--d-fast) var(--ease-out),
+			color var(--d-quick) linear,
+			text-decoration-color var(--d-quick) linear;
+	}
+	@media (hover: hover) {
+		.link:hover {
+			background-size: 100% 100%;
+			color: #000;
+			text-decoration-color: transparent;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.link {
+			transition: none;
+		}
+	}
+</style>
+
+<Ext class:list={["link", extra]} {...rest}><slot /></Ext>

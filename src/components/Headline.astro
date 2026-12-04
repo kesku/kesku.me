@@ -1,0 +1,113 @@
+---
+interface Props {
+	text: string;
+}
+
+const { text } = Astro.props;
+---
+
+<h1 aria-label={text} class="h1 lean">
+	{
+		text.split(" ").map((word, i) => (
+			<Fragment>
+				{i > 0 && " "}
+				<span class="lean-word">{word}</span>
+			</Fragment>
+		))
+	}
+</h1>
+
+<style is:global>
+	.lean {
+		cursor: default;
+		white-space: nowrap;
+	}
+	.lean-word {
+		display: inline-block;
+	}
+	.lean-letter {
+		font-weight: var(--weight, 400);
+		transition: font-weight 120ms linear;
+	}
+	.lean.rest .lean-letter {
+		transition: font-weight 620ms var(--ease-bounce);
+	}
+</style>
+
+<script>
+	import { calm } from "../lib/motion";
+	import { hovers } from "../lib/pointer";
+
+	const h1 = document.querySelector<HTMLElement>(".lean");
+
+	function lean(h1: HTMLElement): void {
+		const letters: HTMLElement[] = [];
+		for (const word of h1.querySelectorAll<HTMLElement>(".lean-word")) {
+			const text = word.textContent;
+			word.textContent = "";
+			for (const character of text) {
+				const span = document.createElement("span");
+				span.className = "lean-letter";
+				span.textContent = character;
+				word.append(span);
+				letters.push(span);
+			}
+		}
+
+		let centres: { x: number; y: number }[] = [];
+		let reach = 1;
+		let frame = 0;
+
+		const measure = (): void => {
+			for (const letter of letters) letter.style.removeProperty("--weight");
+			reach = Number.parseFloat(getComputedStyle(h1).fontSize) * 0.62;
+			centres = letters.map((letter) => {
+				const box = letter.getBoundingClientRect();
+				return { x: box.left + box.width / 2 + scrollX, y: box.top + box.height / 2 + scrollY };
+			});
+		};
+		const leanTowards = (x: number, y: number): void => {
+			letters.forEach((letter, n) => {
+				const dx = x - centres[n].x;
+				const dy = (y - centres[n].y) * 0.55;
+				const weight = Math.round(400 + 400 * Math.exp(-(dx * dx + dy * dy) / (reach * reach)));
+				letter.style.setProperty("--weight", String(weight));
+			});
+		};
+		const relax = (): void => {
+			h1.classList.add("rest");
+			for (const letter of letters) letter.style.setProperty("--weight", "400");
+		};
+
+		measure();
+		addEventListener("resize", measure);
+		h1.addEventListener("pointermove", (event) => {
+			if (!hovers(event) || frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				h1.classList.remove("rest");
+				leanTowards(event.pageX, event.pageY);
+			});
+		});
+		h1.addEventListener("pointerleave", relax);
+		h1.addEventListener("pointerdown", (event) => {
+			if (hovers(event)) return;
+			const box = h1.getBoundingClientRect();
+			const y = box.top + box.height / 2 + scrollY;
+			const began = performance.now();
+			h1.classList.remove("rest");
+			const step = (now: number): void => {
+				const progress = (now - began) / 720;
+				if (progress >= 1) {
+					relax();
+					return;
+				}
+				leanTowards(box.left + scrollX + box.width * progress, y);
+				requestAnimationFrame(step);
+			};
+			step(began);
+		});
+	}
+
+	if (h1 && !calm) void document.fonts.ready.then(() => lean(h1));
+</script>

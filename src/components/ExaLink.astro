@@ -1,0 +1,77 @@
+---
+import Ext from "@/components/Ext.astro";
+
+interface Props {
+	text: string;
+}
+
+const words = Astro.props.text.split(" ");
+const last = words.pop();
+---
+
+<style is:global>
+	.exa-link {
+		--exa-blue: #1818eb;
+		padding: var(--fill-lift) 0.22em 0;
+		background:
+			linear-gradient(var(--exa-blue), var(--exa-blue)) no-repeat 0 0 / 0% 100%,
+			var(--cyan);
+		color: #000;
+		transition:
+			background-size var(--d-fast) var(--ease-out),
+			color 120ms linear 70ms;
+	}
+	.exa-end {
+		white-space: nowrap;
+	}
+	.exa-mark {
+		--cap-height: 0.7em;
+		display: inline-block;
+		width: 0;
+		height: var(--cap-height);
+		margin-left: 0;
+		background: currentColor;
+		mask: url("../assets/marks/exa.svg") right center / auto 100% no-repeat;
+		opacity: 0;
+		transition:
+			width var(--d-quick) var(--ease-drop),
+			margin-left var(--d-quick) var(--ease-drop),
+			opacity 100ms linear;
+	}
+	@media (hover: hover) {
+		.exa-link:hover {
+			background-color: var(--exa-blue);
+			background-size:
+				100% 100%,
+				auto;
+			color: #fff;
+			transition:
+				background-size var(--d-fast) var(--ease-out),
+				color 120ms linear 70ms,
+				background-color 0s linear var(--d-fast);
+		}
+		.exa-link:hover .exa-mark {
+			width: calc(var(--cap-height) * 1600 / 1526);
+			margin-left: 0.28em;
+			opacity: 1;
+			transition:
+				width var(--d-fast) var(--ease-out) 120ms,
+				margin-left var(--d-fast) var(--ease-out) 120ms,
+				opacity var(--d-quick) linear 160ms;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.exa-link,
+		.exa-link:hover,
+		.exa-mark,
+		.exa-link:hover .exa-mark {
+			transition: none;
+		}
+	}
+</style>
+
+<Ext class="exa-link" href="https://exa.ai/"
+	>{words.join(" ")}{" "}<span class="exa-end"
+		>{last}<i aria-hidden="true" class="exa-mark"></i></span
+	></Ext
+>

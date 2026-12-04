@@ -1,126 +1,95 @@
 ---
-import { Icon } from "astro-icon/components";
-
-import exaLogo from "@/assets/exa-color.svg";
-import Brackets from "@/components/Brackets.astro";
-import SocialList from "@/components/SocialList.astro";
-import PageLayout from "@/layouts/Base.astro";
+import ContactBoard from "@/components/ContactBoard.astro";
+import CopyEmail from "@/components/CopyEmail.astro";
+import ExaLink from "@/components/ExaLink.astro";
+import Ext from "@/components/Ext.astro";
+import Headline from "@/components/Headline.astro";
+import Hero from "@/components/Hero.astro";
+import Link from "@/components/Link.astro";
+import Portrait from "@/components/Portrait.astro";
+import RepoLink from "@/components/RepoLink.astro";
+import Section from "@/components/Section.astro";
+import ClawdPeek from "@/components/toys/ClawdPeek.astro";
+import Peek from "@/components/toys/Peek.astro";
+import Train from "@/components/toys/Train.astro";
+import Wtf from "@/components/toys/Wtf.astro";
+import Base from "@/layouts/Base.astro";
+import { siteConfig } from "@/site-config";
 ---
 
-<PageLayout meta={{ title: "Home" }}>
-	<section class="mb-16">
-		<div class="mb-8 flex items-center gap-4">
-			<div class="h-1 w-12 bg-accent"></div>
-			<span class="text-sm font-medium uppercase tracking-widest text-accent">hiya! I'm kesku</span>
+<Base>
+	<Hero eyebrow="kesku">
+		<Headline text="Call me Kes!" />
+		<p>
+			I make computers do stuff. Right now I do things at <Link href="https://exa.ai/">Exa</Link>,
+			and before that <Link href="https://www.perplexity.ai/">Perplexity</Link>. I’m a self-taught
+			dev from the UK and a <Train href="https://x.com/yoimnotkesku/status/1811161077037801698"
+				>train enjoyer</Train
+			>.
+		</p>
+		<div class="btns">
+			<Ext class="btn solid" href={siteConfig.x.href}>DM me on X</Ext>
+			<CopyEmail class="btn gray" label="Copy email" />
 		</div>
+		<Portrait slot="aside" />
+	</Hero>
 
-		<h1 class="title mb-6">But you can call me Kes!</h1>
-		<p class="mb-6 leading-relaxed">I work on making APIs actually usable</p>
-
-		<p class="mb-6 leading-relaxed">
-			I'm a self-taught dev from the UK, former cs student (dropped out), and <a
-				class="text-accent transition-all hover:underline hover:underline-offset-2"
-				href="https://x.com/yoimnotkesku/status/1811161077037801698"
-				rel="noopener noreferrer"
-				target="_blank">train enjoyer</a
-			>
+	<Section eyebrow="Things" title="At Exa I work on developer experience">
+		<p>
+			Mostly that means fewer <Wtf>“wtf do I use?”</Wtf> moments, for pros and <ClawdPeek
+				>claudophiles</ClawdPeek
+			> alike.
 		</p>
-		<p class="leading-relaxed">
-			I spend most of my time working as Developer Relations Engineer at
-			<a
-				class="text-accent transition-all hover:underline hover:underline-offset-2"
-				href="https://exa.ai/"
-				rel="noopener noreferrer"
-				target="_blank">Exa Labs</a
-			>, helping make search feel obvious, useful, and genuinely fun to build with.<br /><br />
-			That usually means:
+		<p>
+			I do <Link href="https://exa.ai/docs">our docs</Link>. I work on the <Peek
+				note="PyPI 70M · npm 38M">SDKs</Peek
+			>, which have been installed more than 100 million times, and the <Peek
+				href="https://github.com/exa-labs/exa-mcp-server"
+				marks={["mcp"]}
+				note="5.3K stars">MCP server</Peek
+			> that puts Exa inside Claude, Cursor and whatever agent you’re using. I also get some of the fun
+			parts behind the API itself.
 		</p>
-		<ul class="my-4 list-disc space-y-2 ps-5 leading-relaxed text-muted">
-			<li>building for developers</li>
-			<li>improving onboarding</li>
-			<li>reducing "wtf do I use?" moments</li>
-			<li>helping docs, community, and product actually make sense together</li>
-		</ul>
-		<p class="mb-6 leading-relaxed">
-			Sometimes I even ship things people use and like, which is always a nice surprise
+	</Section>
+
+	<Section eyebrow="Tinker" title="I do stuff until I forget and then start doing other stuff">
+		<p>
+			In my free time I like to tinker and build stuff, or play video games. Most recently I reverse
+			engineered the HID APIs for Apple’s unreleased touchscreen MacBooks and created <RepoLink
+				href="https://github.com/kesku/duo-workspace">Duo Workspace</RepoLink
+			>, a remote desktop and second display for iPhone Duo and iPad.
 		</p>
-		<div class="mb-8">
-			<ul class="mb-4 list-disc space-y-2 ps-5 leading-relaxed text-muted"></ul>
+	</Section>
 
-			<p class="mb-8 leading-relaxed">I post like twice a month, but DMs are always welcome</p>
+	<Section eyebrow="So far" title="Got a job doing ML at 17">
+		<p>
+			I was <Link href="https://x.com/yoimnotkesku/status/1805592555817419104"
+				>running Llama on NPUs</Link
+			> and going to hackathons for fun, and winning them. That led to me joining a couple of startups
+			for a few months and working on a couple of fun problems.
+		</p>
+		<p>
+			Then I dropped out of uni and spent over a year at Perplexity, building across the API
+			platform behind Sonar and Search and contributing to Comet and Computer. Now I help build
+			perfect search at <ExaLink text="one of the coolest companies ever" />.
+		</p>
+	</Section>
 
-			<SocialList />
-		</div>
-		<section>
-			<div class="mb-6 flex items-center gap-4">
-				<div class="h-1 w-8 bg-accent/50"></div>
-				<h2 class="text-xl font-semibold">Check Out</h2>
-			</div>
+	<Section eyebrow="Community" title="Moderating communities since I was eleven">
+		<p>
+			It started on <Peek href="https://exa.ai/search/cmonp17o100013b6t2i6d9x21" marks={["amino"]}
+				>Amino</Peek
+			>. Later I helped scale the <Peek
+				href="https://discord.gg/openai"
+				marks={["openai", "discord"]}>OpenAI Discord</Peek
+			> to around 3.5 million members, at one point the second largest server on the platform.
+		</p>
+		<p>
+			I care about how communities work as systems: how knowledge spreads (shoutout <Link
+				href="https://www.answeroverflow.com/">Answer Overflow</Link
+			>), how support happens and how feedback gets back to the people building.
+		</p>
+	</Section>
 
-			<div class="grid gap-4 sm:grid-cols-2">
-				<a
-					class="group flex items-start gap-4 rounded-xl border border-border bg-surface/30 p-5 transition-all duration-300 hover:border-accent/50 hover:bg-surface/50"
-					href="https://exa.ai/"
-					rel="noopener noreferrer"
-					target="_blank"
-				>
-					<div class="rounded-lg bg-accent/10 p-3">
-						<img alt="Exa logo" class="exa-logo-mark h-6 w-6" src={exaLogo.src} />
-					</div>
-					<div class="flex-1">
-						<div class="mb-1 flex items-center gap-2">
-							<h3 class="font-semibold group-hover:text-accent">Exa Labs</h3>
-							<Icon
-								class="h-4 w-4 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
-								is:inline
-								name="mdi:arrow-top-right"
-							/>
-						</div>
-						<p class="text-sm text-muted">Where I work on some cool stuff</p>
-					</div>
-				</a>
-
-				<a
-					class="group flex items-start gap-4 rounded-xl border border-border bg-surface/30 p-5 transition-all duration-300 hover:border-accent/50 hover:bg-surface/50"
-					href="/projects/"
-				>
-					<div class="rounded-lg bg-accent/10 p-3">
-						<Brackets class="text-accent" size={24} />
-					</div>
-					<div class="flex-1">
-						<div class="mb-1 flex items-center gap-2">
-							<h3 class="font-semibold group-hover:text-accent">My Projects</h3>
-							<Icon
-								class="h-4 w-4 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
-								is:inline
-								name="mdi:arrow-top-right"
-							/>
-						</div>
-						<p class="text-sm text-muted">See what I've been building</p>
-					</div>
-				</a>
-			</div>
-		</section>
-	</section>
-</PageLayout>
-
-<style>
-	.exa-logo-mark {
-		transform-origin: center;
-		transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-	}
-
-	:global(.group:hover) .exa-logo-mark {
-		transform: translateY(-2px) rotate(-8deg) scale(1.08);
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.exa-logo-mark {
-			transition: none;
-		}
-
-		:global(.group:hover) .exa-logo-mark {
-			transform: none;
-		}
-	}
-</style>
+	<ContactBoard />
+</Base>

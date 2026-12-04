@@ -1,0 +1,58 @@
+<span class="eyebrow ink clock"
+	><i aria-hidden="true" class="clock-pip"></i><span class="clock-time">UK</span><span
+		class="clock-note">on PT hours</span
+	></span
+>
+
+<style is:global>
+	.clock {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	.clock-pip {
+		width: 7px;
+		height: 7px;
+		background: var(--cyan);
+	}
+	.clock.asleep .clock-pip {
+		background: none;
+		box-shadow: inset 0 0 0 1px var(--muted);
+	}
+	.clock-time {
+		color: var(--ink);
+	}
+</style>
+
+<script>
+	const SLEEPS_AT = 6;
+	const WAKES_AT = 14;
+
+	const clock = document.querySelector<HTMLElement>(".clock");
+	const time = clock?.querySelector(".clock-time");
+	const note = clock?.querySelector(".clock-note");
+
+	if (clock && time && note) {
+		const ukTime = new Intl.DateTimeFormat("en-GB", {
+			hour: "2-digit",
+			hour12: false,
+			minute: "2-digit",
+			timeZone: "Europe/London",
+		});
+		const tick = (): void => {
+			const now = ukTime.format(new Date());
+			const hour = Number.parseInt(now, 10);
+			const asleep = hour >= SLEEPS_AT && hour < WAKES_AT;
+			clock.classList.toggle("asleep", asleep);
+			time.textContent = `${now} UK`;
+			note.textContent = asleep
+				? `asleep until about ${String(WAKES_AT)}:00`
+				: "awake, on PT hours";
+		};
+
+		tick();
+		window.setInterval(tick, 20_000);
+	}
+</script>
