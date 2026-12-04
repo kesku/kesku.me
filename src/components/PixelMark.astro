@@ -1,0 +1,121 @@
+---
+// `--mark-size` should be a multiple of SIDE pixels, or the pixel edges blur.
+import { SIDE } from "../lib/mark";
+
+interface Props {
+	label?: string;
+}
+
+const { label } = Astro.props;
+---
+
+<span
+	aria-hidden={label ? undefined : "true"}
+	aria-label={label}
+	class="mark"
+	role={label ? "img" : undefined}
+	style={`--side:${String(SIDE)}`}><img alt="" height={SIDE} src="/icon.svg" width={SIDE} /></span
+>
+
+<style is:global>
+	.mark {
+		display: grid;
+		grid-template: repeat(var(--side), 1fr) / repeat(var(--side), 1fr);
+		width: var(--mark-size, 48px);
+		aspect-ratio: 1;
+		background: #000;
+		touch-action: manipulation;
+		cursor: pointer;
+	}
+	.mark img {
+		grid-area: 1 / 1 / -1 / -1;
+		width: 100%;
+		image-rendering: pixelated;
+	}
+	.mark i {
+		background: var(--colour);
+		scale: var(--shrink, 1);
+		transition: scale 110ms linear;
+	}
+	.mark.rest i {
+		transition: scale 560ms cubic-bezier(0.34, 2.1, 0.64, 1);
+	}
+</style>
+
+<script>
+	import { CYAN, GRID, SIDE, WHITE } from "../lib/mark";
+	import { calm } from "../lib/motion";
+	import { hovers } from "../lib/pointer";
+
+	for (const mark of document.querySelectorAll<HTMLElement>(".mark")) {
+		mark.textContent = "";
+		const pixels = GRID.map((colour) => {
+			const pixel = document.createElement("i");
+			pixel.style.setProperty("--colour", colour);
+			mark.append(pixel);
+			return pixel;
+		});
+		if (calm) continue;
+
+		let frame = 0;
+		mark.addEventListener("pointermove", (event) => {
+			if (!hovers(event) || frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				mark.classList.remove("rest");
+				const box = mark.getBoundingClientRect();
+				const cell = box.width / SIDE;
+				const pointerColumn = (event.clientX - box.left) / cell - 0.5;
+				const pointerRow = (event.clientY - box.top) / cell - 0.5;
+				pixels.forEach((pixel, n) => {
+					const dx = (n % SIDE) - pointerColumn;
+					const dy = Math.floor(n / SIDE) - pointerRow;
+					const near = Math.exp(-(dx * dx + dy * dy) / 2.2);
+					pixel.style.setProperty("--shrink", near < 0.03 ? "1" : (1 - 0.62 * near).toFixed(3));
+				});
+			});
+		});
+		mark.addEventListener("pointerleave", () => {
+			mark.classList.add("rest");
+			for (const pixel of pixels) pixel.style.setProperty("--shrink", "1");
+		});
+
+		const flips = new Map<HTMLElement, Animation>();
+		mark.addEventListener("pointerdown", (event) => {
+			const box = mark.getBoundingClientRect();
+			const cell = box.width / SIDE;
+			const column = Math.max(0, Math.min(SIDE - 1, Math.floor((event.clientX - box.left) / cell)));
+			const row = Math.max(0, Math.min(SIDE - 1, Math.floor((event.clientY - box.top) / cell)));
+			const depth = String(Math.round(cell * 5));
+
+			pixels.forEach((pixel, n) => {
+				const dx = (n % SIDE) - column;
+				const dy = Math.floor(n / SIDE) - row;
+				const distance = Math.hypot(dx, dy);
+				const axis = distance
+					? `${(-dy / distance).toFixed(3)},${(dx / distance).toFixed(3)}`
+					: "1,0";
+				const turn = (degrees: number): string =>
+					`perspective(${depth}px) rotate3d(${axis},0,${String(degrees)}deg)`;
+				const own = GRID[n];
+				const back = own === CYAN ? WHITE : CYAN;
+
+				flips.get(pixel)?.cancel();
+				flips.set(
+					pixel,
+					pixel.animate(
+						[
+							{ backgroundColor: own, offset: 0, transform: turn(0) },
+							{ backgroundColor: own, offset: 0.25, transform: turn(90) },
+							{ backgroundColor: back, offset: 0.25, transform: turn(90) },
+							{ backgroundColor: back, offset: 0.75, transform: turn(270) },
+							{ backgroundColor: own, offset: 0.75, transform: turn(270) },
+							{ backgroundColor: own, offset: 1, transform: turn(360) },
+						],
+						{ delay: distance * 60, duration: 640, easing: "cubic-bezier(.45,0,.2,1)" },
+					),
+				);
+			});
+		});
+	}
+</script>

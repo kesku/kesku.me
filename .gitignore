@@ -16,6 +16,9 @@ pnpm-debug.log*
 .env
 .env.production
 
+# downloaded at build time, see scripts/switzer.ts
+src/assets/fonts/switzer-var.woff2
+
 # macOS-specific files
 .DS_Store
 

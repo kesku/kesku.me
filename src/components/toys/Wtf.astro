@@ -1,0 +1,41 @@
+---
+import "./toy.css";
+---
+
+<style is:global>
+	.wtf {
+		display: inline-block;
+	}
+	.wtf.on {
+		animation: wtf-shake 460ms var(--ease-out);
+	}
+	@keyframes wtf-shake {
+		0%,
+		100% {
+			rotate: 0deg;
+		}
+		18% {
+			rotate: -3.2deg;
+		}
+		42% {
+			rotate: 2.6deg;
+		}
+		66% {
+			rotate: -1.4deg;
+		}
+		84% {
+			rotate: 0.6deg;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.wtf.on {
+			animation: none;
+		}
+	}
+</style>
+
+<script>
+	import "./toy";
+</script>
+
+<span class="toy wtf"><slot /></span>

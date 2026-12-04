@@ -43,7 +43,6 @@ jobs:
 
       - name: Build site
         env:
-          GITHUB_TOKEN: ${{ github.token }}
           NODE_OPTIONS: --max-old-space-size=384
         run: nice -n 10 ionice -c 3 bun run build
 

@@ -6,10 +6,7 @@
 		"paths": {
 			"@/assets/*": ["src/assets/*"],
 			"@/components/*": ["src/components/*"],
-			"@/data/*": ["src/data/*"],
 			"@/layouts/*": ["src/layouts/*"],
-			"@/utils/*": ["src/utils/*"],
-			"@/types": ["src/types.ts"],
 			"@/site-config": ["src/site.config.ts"]
 		}
 	},

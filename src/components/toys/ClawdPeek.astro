@@ -1,0 +1,191 @@
+---
+import { Image } from "astro:assets";
+
+import clawd from "@/assets/claudecode.svg";
+
+import "./toy.css";
+---
+
+<style is:global>
+	.clawd {
+		display: inline-block;
+	}
+	.clawd-stage {
+		position: absolute;
+		left: var(--x, 50%);
+		bottom: calc(100% - 0.42em);
+		width: 1.5em;
+		height: 2.2em;
+		display: flex;
+		align-items: flex-end;
+		overflow: hidden;
+		pointer-events: none;
+		translate: -50% 0;
+		transition: left 260ms var(--ease-out);
+	}
+	.clawd-hop {
+		display: block;
+		width: 100%;
+		margin-bottom: -0.42em;
+		transform-origin: 50% 80%;
+	}
+	.clawd.walk .clawd-hop {
+		animation: clawd-walk 280ms ease-in-out infinite;
+	}
+	.clawd.jump .clawd-hop {
+		animation: clawd-jump 460ms var(--ease-out);
+	}
+	.clawd-stage img {
+		width: 100%;
+		transform-origin: 50% 100%;
+		translate: 0 105%;
+		transition: translate 140ms var(--ease-drop);
+		animation: clawd-idle 1.5s cubic-bezier(0.45, 0.03, 0.52, 0.96) infinite alternate paused;
+	}
+	.clawd.on .clawd-stage img {
+		translate: 0 0;
+		transition: translate 300ms var(--ease-bounce);
+		animation-play-state: running;
+	}
+	@keyframes clawd-walk {
+		0%,
+		50%,
+		100% {
+			rotate: 0deg;
+			translate: 0 0;
+		}
+		25% {
+			rotate: -8deg;
+			translate: 0 -0.07em;
+		}
+		75% {
+			rotate: 8deg;
+			translate: 0 -0.07em;
+		}
+	}
+	@keyframes clawd-jump {
+		0%,
+		100% {
+			translate: 0 0;
+			scale: 1 1;
+		}
+		18% {
+			translate: 0 0.1em;
+			scale: 1.14 0.8;
+		}
+		52% {
+			translate: 0 -0.75em;
+			scale: 0.92 1.1;
+		}
+		82% {
+			translate: 0 0;
+			scale: 1.08 0.9;
+		}
+	}
+	@keyframes clawd-idle {
+		from {
+			transform: translateY(0) rotate(0deg);
+		}
+		to {
+			transform: translateY(-0.06rem) rotate(-3deg);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.clawd-stage img,
+		.clawd.on .clawd-stage img {
+			transition: none;
+			animation: none;
+		}
+	}
+</style>
+
+<script>
+	import { calm } from "../../lib/motion";
+	import { hovers } from "../../lib/pointer";
+	import { TAP_HOLD_MS } from "./toy";
+
+	const word = document.querySelector<HTMLElement>(".clawd");
+	const stage = word?.querySelector<HTMLElement>(".clawd-stage");
+	const hop = word?.querySelector<HTMLElement>(".clawd-hop");
+
+	if (word && stage && hop && !calm) {
+		const SCUTTLE_MS = TAP_HOLD_MS - 600;
+		let walkTimer = 0;
+		let scuttleTimer = 0;
+		let lastX: null | number = null;
+		let resting = true;
+
+		const walk = (): void => {
+			resting = false;
+			word.classList.add("walk");
+		};
+		const rest = (): void => {
+			resting = true;
+		};
+		hop.addEventListener("animationiteration", (event) => {
+			if (event.target === hop && resting) word.classList.remove("walk");
+		});
+		hop.addEventListener("animationend", (event) => {
+			if (event.target === hop) word.classList.remove("jump");
+		});
+
+		const place = (clientX: number): void => {
+			const box = word.getBoundingClientRect();
+			const pad = box.height * 0.45;
+			const x = Math.max(pad, Math.min(box.width - pad, clientX - box.left));
+			word.style.setProperty("--x", `${String(x)}px`);
+		};
+		const placeAtOnce = (clientX: number): void => {
+			stage.style.transition = "none";
+			place(clientX);
+			void stage.offsetWidth;
+			stage.style.transition = "";
+		};
+
+		word.addEventListener("pointerenter", (event) => {
+			if (!hovers(event)) return;
+			placeAtOnce(event.clientX);
+			lastX = event.clientX;
+		});
+		word.addEventListener("pointermove", (event) => {
+			if (!hovers(event)) return;
+			place(event.clientX);
+			if (lastX !== null && Math.abs(event.clientX - lastX) > 1) {
+				walk();
+				window.clearTimeout(walkTimer);
+				walkTimer = window.setTimeout(rest, 160);
+			}
+			lastX = event.clientX;
+		});
+		word.addEventListener("pointerleave", () => {
+			rest();
+			lastX = null;
+		});
+		word.addEventListener("pointerdown", (event) => {
+			if (hovers(event)) {
+				word.classList.remove("jump");
+				void stage.offsetWidth;
+				word.classList.add("jump");
+				return;
+			}
+			const box = word.getBoundingClientRect();
+			placeAtOnce(box.left + box.width * 0.15);
+			walk();
+			requestAnimationFrame(() => {
+				stage.style.transitionDuration = `${String(SCUTTLE_MS)}ms`;
+				place(box.left + box.width * 0.85);
+			});
+			window.clearTimeout(scuttleTimer);
+			scuttleTimer = window.setTimeout(() => {
+				rest();
+				stage.style.transitionDuration = "";
+			}, SCUTTLE_MS);
+		});
+	}
+</script>
+
+<span class="toy clawd"
+	><slot /><span aria-hidden="true" class="clawd-stage"
+		><span class="clawd-hop"><Image alt="" height={48} src={clawd} width={48} /></span></span
+	></span
+>

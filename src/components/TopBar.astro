@@ -1,0 +1,43 @@
+---
+import Clock from "@/components/Clock.astro";
+import PixelMark from "@/components/PixelMark.astro";
+
+const home = Astro.url.pathname === "/" ? "#top" : "/";
+---
+
+<div class="top">
+	<div class="container">
+		<a class="brand" href={home}><PixelMark /><span>kesku</span></a>
+		<Clock />
+	</div>
+</div>
+
+<style is:global>
+	html {
+		scroll-padding-top: 72px;
+	}
+	.top {
+		position: sticky;
+		top: 0;
+		z-index: 5;
+		padding: 12px 0;
+		background: var(--bg);
+		border-bottom: 1px solid var(--rule);
+	}
+	.top .container {
+		min-height: 32px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+	}
+	.brand {
+		--mark-size: 24px;
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 16px;
+		font-weight: 500;
+		letter-spacing: 0;
+	}
+</style>

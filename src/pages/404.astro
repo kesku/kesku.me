@@ -1,20 +1,20 @@
 ---
-import PageLayout from "@/layouts/Base.astro";
-
-const meta = {
-	description: "Oops! It looks like this page is lost in space!",
-	title: "Oops! You found a missing page!",
-};
+import Hero from "@/components/Hero.astro";
+import Link from "@/components/Link.astro";
+import Base from "@/layouts/Base.astro";
+import { siteConfig } from "@/site-config";
 ---
 
-<PageLayout meta={meta}>
-	<h1 class="title mb-6">404 | Page Not Found</h1>
-	<p class="mb-8">
-		Uhh, nothing here. If this isn't supposed to happen hit me up on Twitter - <a
-			class="text-accent underline"
-			href="https://x.com/yoimnotkesku"
-			rel="noopener noreferrer"
-			target="_blank">@yoimnotkesku</a
-		>
-	</p>
-</PageLayout>
+<Base title="Nothing here">
+	<Hero eyebrow="404">
+		<h1 class="h1">Uhh, nothing here.</h1>
+		<p>
+			If this isn’t supposed to happen, hit me up on X: <Link href={siteConfig.x.href}
+				>{siteConfig.x.handle}</Link
+			>.
+		</p>
+		<div class="btns">
+			<a class="btn solid" href="/">Back home</a>
+		</div>
+	</Hero>
+</Base>

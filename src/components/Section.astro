@@ -1,0 +1,61 @@
+---
+interface Props {
+	eyebrow: string;
+	title: string;
+}
+
+const { eyebrow, title } = Astro.props;
+---
+
+<section class="section">
+	<div class="section-grid container">
+		<div class="section-head">
+			<div class="eyebrow">[{eyebrow}]</div>
+			<h2 class="h2">{title}</h2>
+		</div>
+		<div class="section-body">
+			<slot />
+		</div>
+	</div>
+</section>
+
+<style is:global>
+	.section {
+		padding: 96px 0 0;
+	}
+	.section-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+		gap: 40px;
+		align-items: start;
+	}
+	.section-head {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+	.section-body {
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+		padding-top: 27px;
+	}
+	.section-body > p {
+		font-size: 18px;
+		line-height: 1.55;
+	}
+	@media (max-width: 900px) {
+		.section-grid {
+			grid-template-columns: 1fr;
+			gap: 20px;
+		}
+		.section-body {
+			padding-top: 0;
+		}
+	}
+	@media (max-width: 640px) {
+		.section {
+			padding-top: 64px;
+		}
+	}
+</style>
