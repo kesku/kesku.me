@@ -17,7 +17,7 @@ const rows = contacts.length + 1;
 				</div>
 				{
 					contacts.map(({ handle, href, name }) => (
-						<Ext class="contact" href={href}>
+						<Ext class="contact" href={href} me>
 							<span class="contact-name">{name}</span>
 							<span class="contact-handle">{handle}</span>
 							<span aria-hidden="true" class="contact-go">

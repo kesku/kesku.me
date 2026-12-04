@@ -1,7 +1,10 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 
-type Props = HTMLAttributes<"a">;
+type Props = HTMLAttributes<"a"> & { me?: boolean };
+
+const { me, ...attrs } = Astro.props;
+const rel = me ? "me noopener noreferrer" : "noopener noreferrer";
 ---
 
-<a {...Astro.props} rel="noopener noreferrer" target="_blank"><slot /></a>
+<a {...attrs} rel={rel} target="_blank"><slot /></a>

@@ -1,4 +1,5 @@
 ---
+import portrait from "@/assets/about-kesku.png";
 import newsreader from "@/assets/fonts/newsreader-var.woff2?url";
 import switzer from "@/assets/fonts/switzer-var.woff2?url";
 import TopBar from "@/components/TopBar.astro";
@@ -12,8 +13,9 @@ interface Props {
 
 const { title } = Astro.props;
 
-const pageTitle = title ? `${title} • ${siteConfig.title}` : siteConfig.title;
+const pageTitle = `${title ?? siteConfig.handle} • ${siteConfig.title}`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const imageURL = new URL(portrait.src, Astro.site);
 ---
 
 <html lang={siteConfig.lang}>
@@ -39,15 +41,18 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		<meta content={canonicalURL} property="og:url" />
 		<meta content={siteConfig.title} property="og:site_name" />
 		<meta content={siteConfig.lang.replace("-", "_")} property="og:locale" />
+		<meta content={imageURL} property="og:image" />
+		<meta content={String(portrait.width)} property="og:image:width" />
+		<meta content={String(portrait.height)} property="og:image:height" />
 
-		<meta content="summary" property="twitter:card" />
-		<meta content={canonicalURL} property="twitter:url" />
-		<meta content={pageTitle} property="twitter:title" />
-		<meta content={siteConfig.description} property="twitter:description" />
+		<meta content="summary" name="twitter:card" />
+		<meta content={siteConfig.x.handle} name="twitter:creator" />
+		<meta content={imageURL} name="twitter:image" />
 
 		<link href="/sitemap-index.xml" rel="sitemap" />
 
 		<meta content={Astro.generator} name="generator" />
+		<slot name="head" />
 	</head>
 	<body>
 		<a class="skip btn solid" href="#main">Skip to content</a>
