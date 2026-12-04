@@ -1,4 +1,5 @@
 ---
+import portrait from "@/assets/about-kesku.png";
 import ContactBoard from "@/components/ContactBoard.astro";
 import CopyEmail from "@/components/CopyEmail.astro";
 import ExaLink from "@/components/ExaLink.astro";
@@ -14,10 +15,26 @@ import Peek from "@/components/toys/Peek.astro";
 import Train from "@/components/toys/Train.astro";
 import Wtf from "@/components/toys/Wtf.astro";
 import Base from "@/layouts/Base.astro";
-import { siteConfig } from "@/site-config";
+import { contacts, siteConfig } from "@/site-config";
+
+const profile = {
+	"@context": "https://schema.org",
+	"@type": "ProfilePage",
+	mainEntity: {
+		"@type": "Person",
+		alternateName: siteConfig.handle,
+		description: siteConfig.description,
+		image: new URL(portrait.src, Astro.site),
+		name: siteConfig.author,
+		sameAs: contacts.map(({ href }) => href),
+		url: Astro.site,
+		worksFor: { "@type": "Organization", name: "Exa", url: "https://exa.ai/" },
+	},
+};
 ---
 
 <Base>
+	<script is:inline set:html={JSON.stringify(profile)} slot="head" type="application/ld+json" />
 	<Hero eyebrow="kesku">
 		<Headline text="Call me Kes!" />
 		<p>
