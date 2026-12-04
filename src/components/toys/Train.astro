@@ -1,0 +1,128 @@
+---
+// Keep the markup last in this file (see Ext.astro).
+import Link from "@/components/Link.astro";
+
+import "./toy.css";
+
+interface Props {
+	href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<style is:global>
+	.train-letter {
+		display: inline-block;
+		white-space: pre;
+	}
+	.train::after {
+		content: "";
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0.04em;
+		height: 0.14em;
+		opacity: 0;
+		pointer-events: none;
+		background:
+			linear-gradient(var(--track, var(--cyan)), var(--track, var(--cyan))) 0 0 / 100% 1px no-repeat,
+			linear-gradient(var(--track, var(--cyan)), var(--track, var(--cyan))) 0 100% / 100% 1px
+				no-repeat,
+			repeating-linear-gradient(90deg, var(--track, var(--cyan)) 0 2px, transparent 2px 8px);
+		transition: opacity var(--d-quick) linear;
+	}
+	.train.on {
+		text-decoration-color: transparent;
+	}
+	.train.on::after {
+		opacity: 1;
+		animation: train-track 300ms linear infinite;
+	}
+	.train.on .train-letter {
+		animation: train-rattle 300ms linear infinite;
+		animation-delay: calc(var(--i) * -41ms);
+	}
+	@media (hover: hover) {
+		/* The link fills with cyan under the pointer, so the track goes black to stay visible */
+		.train:hover {
+			--track: #000;
+		}
+	}
+	@keyframes train-track {
+		to {
+			background-position:
+				0 0,
+				0 100%,
+				-8px 0;
+		}
+	}
+	@keyframes train-rattle {
+		0%,
+		100% {
+			translate: 0 0;
+		}
+		30% {
+			translate: 0 -0.035em;
+		}
+		70% {
+			translate: 0 0.02em;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.train.on .train-letter,
+		.train.on::after {
+			animation: none;
+		}
+	}
+</style>
+
+<script>
+	import "./toy";
+
+	/* Split the word into letters without losing the font's kerning: measure each glyph first, then put it
+	back where it was. Each letter is compared with the first as it is now, so a line wrap halfway
+	through cannot skew it. */
+	function letters(el: HTMLElement): void {
+		const node = el.firstChild;
+		const text = node?.nodeValue;
+		if (!node || !text) return;
+
+		const size = Number.parseFloat(getComputedStyle(el).fontSize);
+		const range = document.createRange();
+		const want = Array.from(text, (_, i) => {
+			range.setStart(node, i);
+			range.setEnd(node, i + 1);
+			return range.getBoundingClientRect().left;
+		});
+
+		const spoken = document.createElement("span");
+		spoken.className = "vh";
+		spoken.textContent = text;
+		const box = document.createElement("span");
+		box.setAttribute("aria-hidden", "true");
+		const spans = Array.from(text, (character, i) => {
+			const span = document.createElement("span");
+			span.className = "train-letter";
+			span.textContent = character;
+			span.style.setProperty("--i", String(i));
+			box.append(span);
+			return span;
+		});
+		node.replaceWith(spoken, box);
+
+		spans.forEach((span, i) => {
+			if (i === 0) return;
+			const moved = span.getBoundingClientRect().left - spans[0].getBoundingClientRect().left;
+			const drift = want[i] - want[0] - moved;
+			if (Math.abs(drift) > 0.05) span.style.marginLeft = `${(drift / size).toFixed(4)}em`;
+		});
+	}
+
+	/* Measuring needs the real font */
+	void document.fonts.ready.then(() => {
+		for (const train of document.querySelectorAll<HTMLElement>(".train")) letters(train);
+	});
+</script>
+
+<Link class="toy train" href={href}><slot /></Link>

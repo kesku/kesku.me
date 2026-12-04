@@ -57,3 +57,6 @@ bun run build
 # preview the built site:
 bun run preview
 ```
+
+The first `bun dev` or `bun run build` downloads the Switzer font from Fontshare.
+Its licence doesn't allow the file in a public repo, so it is ignored by git.

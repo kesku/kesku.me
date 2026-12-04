@@ -1,52 +1,204 @@
-@import "tailwindcss/base";
-@import "tailwindcss/components";
-@import "tailwindcss/utilities";
+/* What every page and component shares: tokens, the reset, the type scale and buttons.
+   Anything that belongs to one feature lives in that feature's component. */
 
-@layer base {
+:root {
+	--bg: #060909;
+	--ink: #fff;
+	--cyan: #10a7b2;
+	--fill: #111717;
+	--rule: rgb(255 255 255 / 0.12);
+	--soft: rgb(255 255 255 / 0.72);
+	--muted: rgb(255 255 255 / 0.55);
+
+	--serif: "Newsreader", Georgia, serif;
+	--sans: "Switzer", "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--mono: "Paper Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+	--d-quick: 150ms;
+	--d-fast: 250ms;
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
+	--ease-drop: cubic-bezier(0.4, 0, 1, 1);
+
+	/* A fill behind inline text uses the font's own box: 0.72em above the baseline, 0.28em below, while
+	   capitals only reach 0.70em, so text hugs the top of its fill. This much extra on top evens it out.
+	   Padding on inline text does not move lines. */
+	--fill-lift: 0.2em;
+
+	color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+html {
+	text-size-adjust: 100%;
+	background: var(--bg);
+	scroll-behavior: smooth;
+	scrollbar-color: #3a4444 var(--bg);
+	-webkit-tap-highlight-color: transparent;
+}
+body {
+	margin: 0;
+	overflow-x: clip;
+	background: var(--bg);
+	color: var(--ink);
+	font-family: var(--sans);
+	font-size: 14px;
+	line-height: 1.35;
+	letter-spacing: 0.015em;
+	-webkit-font-smoothing: antialiased;
+}
+::selection {
+	background: var(--cyan);
+	color: #000;
+}
+h1,
+h2,
+p,
+figure {
+	margin: 0;
+}
+img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+a {
+	color: inherit;
+	text-decoration: none;
+}
+button {
+	font: inherit;
+	letter-spacing: inherit;
+	color: inherit;
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+	touch-action: manipulation;
+	text-align: left;
+}
+:focus-visible {
+	outline: 2px solid var(--cyan);
+	outline-offset: 2px;
+}
+
+/* Visually hidden, still read out. The negative margin stops its one pixel from adding to the page's size. */
+.vh {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.container {
+	max-width: 1040px;
+	margin: 0 auto;
+	padding: 0 24px;
+}
+
+/* Every paragraph on the site is serif prose; whoever holds it sets the size */
+p {
+	font-family: var(--serif);
+	letter-spacing: 0;
+	font-feature-settings: "lnum";
+	text-wrap: pretty;
+}
+.h1 {
+	font-family: var(--serif);
+	font-weight: 400;
+	font-size: 72px;
+	line-height: 1;
+	letter-spacing: -0.015em;
+	font-feature-settings: "lnum";
+}
+.h2 {
+	font-family: var(--serif);
+	font-weight: 400;
+	font-size: 32px;
+	line-height: 1.1;
+	letter-spacing: -0.005em;
+	font-feature-settings: "lnum";
+	text-wrap: balance;
+}
+.eyebrow {
+	font-family: var(--mono);
+	font-size: 11px;
+	line-height: 1.35;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+	font-feature-settings: "zero";
+	color: var(--cyan);
+}
+.eyebrow.ink {
+	color: var(--muted);
+}
+
+.btns {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.btn {
+	display: inline-flex;
+	align-items: center;
+	height: 32px;
+	padding: 0 12px;
+	border-radius: 2px;
+	font-size: 14px;
+	white-space: nowrap;
+	transition:
+		background-color var(--d-quick) linear,
+		color var(--d-quick) linear,
+		scale var(--d-quick) var(--ease-out);
+}
+.btn.solid {
+	background: var(--ink);
+	color: #000;
+}
+.btn.gray {
+	background: var(--fill);
+	color: var(--ink);
+}
+.btn:active {
+	scale: 0.97;
+}
+@media (hover: hover) {
+	.btn:hover {
+		background: var(--cyan);
+		color: #000;
+	}
+}
+@media (pointer: coarse) {
+	.btn {
+		height: 44px;
+		padding: 0 16px;
+	}
+}
+
+@media (max-width: 900px) {
+	.h1 {
+		font-size: 56px;
+	}
+}
+@media (max-width: 640px) {
+	.container {
+		padding: 0 16px;
+	}
+	.h1 {
+		font-size: 44px;
+	}
+	.h2 {
+		font-size: 26px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
 	html {
-		color-scheme: dark;
-		accent-color: hsl(var(--theme-accent));
-		scrollbar-gutter: stable;
-		background-color: hsl(var(--theme-bg));
-	}
-
-	:root {
-		--theme-bg: 180 20% 3%;
-		--theme-text: 220 2.86% 79.41%;
-		--theme-accent: 184.07 83.51% 38.04%;
-		--theme-accent-2: 184.07 83.51% 38.04%;
-		--theme-surface: 180 15% 8%;
-		--theme-surface-2: 180 15% 12%;
-		--theme-border: 180 10% 20%;
-		--theme-muted: 220 5% 55%;
-	}
-
-	:target {
-		scroll-margin-block: 5ex;
-	}
-
-	:where([data-astro-image]) {
-		object-fit: var(--fit);
-		object-position: var(--pos);
-	}
-	[data-astro-image="full-width"] {
-		width: 100%;
-	}
-	[data-astro-image="constrained"] {
-		max-width: 100%;
-	}
-
-	::view-transition-old(root),
-	::view-transition-new(root) {
-		animation-duration: 0.2s;
-		animation-timing-function: ease-in-out;
-	}
-
-	::view-transition-old(root) {
-		z-index: 1;
-	}
-
-	::view-transition-new(root) {
-		z-index: 2;
+		scroll-behavior: auto;
 	}
 }

@@ -1,0 +1,25 @@
+---
+// The GitHub mark in front shows where the link goes.
+// Keep the markup last in this file (see Ext.astro).
+import Link from "@/components/Link.astro";
+
+interface Props {
+	href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<style is:global>
+	.repo-mark {
+		display: inline-block;
+		width: 0.8em;
+		height: 0.8em;
+		margin-right: 0.3em;
+		vertical-align: -0.05em;
+		background: currentColor;
+		mask: url("../assets/marks/github.svg") center / contain no-repeat;
+	}
+</style>
+
+<Link href={href}><span aria-hidden="true" class="repo-mark"></span><slot /></Link>

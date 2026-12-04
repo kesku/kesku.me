@@ -1,0 +1,66 @@
+---
+// A page may add something beside it in the `aside` slot.
+interface Props {
+	eyebrow: string;
+}
+
+const { eyebrow } = Astro.props;
+---
+
+<header class="hero">
+	<div class:list={["container", { "hero-grid": Astro.slots.has("aside") }]}>
+		<div class="hero-intro">
+			<div class="eyebrow">[{eyebrow}]</div>
+			<slot />
+		</div>
+		<slot name="aside" />
+	</div>
+</header>
+
+<style is:global>
+	.hero {
+		padding: 96px 0 0;
+	}
+	.hero-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+		gap: 40px;
+		align-items: start;
+	}
+	.hero-grid > :last-child {
+		justify-self: end;
+	}
+	.hero-intro {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 24px;
+	}
+	.hero-intro > p {
+		max-width: 560px;
+		color: var(--soft);
+		font-size: 20px;
+		line-height: 1.35;
+	}
+	@media (max-width: 900px) {
+		.hero-grid {
+			grid-template-columns: minmax(0, 1fr) auto;
+			gap: 32px;
+		}
+	}
+	@media (max-width: 640px) {
+		.hero {
+			padding-top: 48px;
+		}
+		.hero-grid {
+			grid-template-columns: 1fr;
+			gap: 40px;
+		}
+		.hero-grid > :last-child {
+			justify-self: start;
+		}
+		.hero-intro > p {
+			font-size: 19px;
+		}
+	}
+</style>

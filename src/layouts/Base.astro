@@ -1,36 +1,105 @@
 ---
-import { ViewTransitions } from "astro:transitions";
-
-import type { SiteMeta } from "@/types";
-
-import BaseHead from "@/components/BaseHead.astro";
-import Footer from "@/components/layout/Footer.astro";
-import Header from "@/components/layout/Header.astro";
-import SkipLink from "@/components/SkipLink.astro";
+import newsreader from "@/assets/fonts/newsreader-var.woff2?url";
+import switzer from "@/assets/fonts/switzer-var.woff2?url";
+import TopBar from "@/components/TopBar.astro";
 import { siteConfig } from "@/site-config";
 
+import "../styles/global.css";
+
 interface Props {
-	meta: SiteMeta;
+	title?: string;
 }
 
-const {
-	meta: { description = siteConfig.description, title },
-} = Astro.props;
+const { title } = Astro.props;
+
+const pageTitle = title ? `${title} • ${siteConfig.title}` : siteConfig.title;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
 
-<html class="scroll-smooth" lang={siteConfig.lang}>
+<html lang={siteConfig.lang}>
 	<head>
-		<BaseHead description={description} title={title} />
-		<ViewTransitions />
+		<meta charset="utf-8" />
+		<meta content="width=device-width, initial-scale=1.0" name="viewport" />
+		<meta content="#060909" name="theme-color" />
+		<meta content="dark" name="color-scheme" />
+		<title>{pageTitle}</title>
+
+		<link href="/icon.svg" rel="icon" type="image/svg+xml" />
+		<link href={canonicalURL} rel="canonical" />
+		<link as="font" crossorigin href={newsreader} rel="preload" type="font/woff2" />
+		<link as="font" crossorigin href={switzer} rel="preload" type="font/woff2" />
+
+		<meta content={pageTitle} name="title" />
+		<meta content={siteConfig.description} name="description" />
+		<meta content={siteConfig.author} name="author" />
+
+		<meta content="website" property="og:type" />
+		<meta content={pageTitle} property="og:title" />
+		<meta content={siteConfig.description} property="og:description" />
+		<meta content={canonicalURL} property="og:url" />
+		<meta content={siteConfig.title} property="og:site_name" />
+		<meta content={siteConfig.lang.replace("-", "_")} property="og:locale" />
+
+		<meta content="summary" property="twitter:card" />
+		<meta content={canonicalURL} property="twitter:url" />
+		<meta content={pageTitle} property="twitter:title" />
+		<meta content={siteConfig.description} property="twitter:description" />
+
+		<link href="/sitemap-index.xml" rel="sitemap" />
+
+		<meta content={Astro.generator} name="generator" />
 	</head>
-	<body
-		class="mx-auto flex min-h-screen max-w-4xl flex-col bg-bgColor px-4 pt-16 font-mono font-normal text-textColor antialiased sm:px-8"
-	>
-		<SkipLink />
-		<Header />
+	<body>
+		<a class="skip btn solid" href="#main">Skip to content</a>
+		<TopBar />
 		<main id="main">
 			<slot />
 		</main>
-		<Footer />
 	</body>
 </html>
+
+<style is:global>
+	/* Newsreader and Switzer are the two preloaded above; this is the same pair of files */
+	@font-face {
+		font-family: "Newsreader";
+		src: url("../assets/fonts/newsreader-var.woff2") format("woff2");
+		font-weight: 200 800;
+		font-style: normal;
+		font-display: swap;
+	}
+	@font-face {
+		font-family: "Switzer";
+		src: url("../assets/fonts/switzer-var.woff2") format("woff2");
+		font-weight: 100 900;
+		font-style: normal;
+		font-display: swap;
+	}
+	@font-face {
+		font-family: "Paper Mono";
+		src: url("../assets/fonts/paper-mono.woff2") format("woff2");
+		font-weight: 400;
+		font-style: normal;
+		font-display: swap;
+	}
+
+	/* Off screen until the keyboard reaches it */
+	.skip {
+		position: absolute;
+		left: 24px;
+		top: 12px;
+		z-index: 20;
+		translate: 0 -300%;
+	}
+	.skip:focus {
+		translate: 0 0;
+	}
+</style>
+
+<script>
+	/* For whoever opens the console */
+	console.log(
+		"%chiya! I'm kesku.%c\nBut you can call me Kes.",
+		"font:600 20px Georgia,serif;color:#10a7b2",
+		"font:14px Georgia,serif",
+	);
+</script>

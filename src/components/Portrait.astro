@@ -1,0 +1,169 @@
+---
+import { Image } from "astro:assets";
+
+import back from "@/assets/about-kesku-isukash.png";
+import front from "@/assets/about-kesku.png";
+import Ext from "@/components/Ext.astro";
+import Link from "@/components/Link.astro";
+import { siteConfig } from "@/site-config";
+---
+
+<figure class="portrait">
+	<Ext aria-label="Kes on X" class="portrait-face" href={siteConfig.x.href}>
+		<span class="portrait-card">
+			<Image
+				alt="Illustrated portrait of Kes wearing headphones and holding a game controller"
+				densities={[1, 2]}
+				fetchpriority="high"
+				loading="eager"
+				src={front}
+				width={210}
+			/>
+			<Image
+				alt="Illustrated character with blue hair and rabbit ears, holding a coffee"
+				densities={[1, 2]}
+				src={back}
+				width={210}
+			/>
+		</span>
+	</Ext>
+	<figcaption class="eyebrow ink portrait-credit">
+		PFP art by <span class="portrait-artist"
+			><span data-side="front"><Link href="https://x.com/romye_99">@romye_99</Link></span><span
+				data-side="back"><Link href="https://twitter.com/isukash">@isukash</Link></span
+			></span
+		>
+	</figcaption>
+</figure>
+
+<style is:global>
+	/* A 15px dotted field. The card is 18 cells wide, the picture 14, the caption row 2, so every edge lands
+	on a line. The pictures are 400px, so 210px keeps them sharp on a 2x screen. */
+	.portrait {
+		width: 270px;
+		padding: 30px 30px 15px;
+		background-color: var(--fill);
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15'%3E%3Cg stroke='rgb(255 255 255 / .1)' stroke-dasharray='1 2' shape-rendering='crispEdges'%3E%3Cline x1='.5' y1='0' x2='.5' y2='15'/%3E%3Cline x1='0' y1='.5' x2='15' y2='.5'/%3E%3C/g%3E%3C/svg%3E");
+		background-size: 15px 15px;
+	}
+	.portrait-face {
+		position: relative;
+		display: block;
+		width: 210px;
+		height: 210px;
+		perspective: 900px;
+	}
+	.portrait-card {
+		position: absolute;
+		inset: 0;
+		transform-style: preserve-3d;
+		transition:
+			transform 500ms var(--ease-bounce),
+			scale var(--d-quick) var(--ease-out);
+	}
+	.portrait-card img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		backface-visibility: hidden;
+		outline: 1px solid rgb(255 255 255 / 0.1);
+		outline-offset: -1px;
+	}
+	.portrait-card img + img {
+		transform: rotateY(180deg);
+	}
+	.portrait.flipped .portrait-card {
+		transform: rotateY(180deg);
+	}
+	.portrait-face:active .portrait-card {
+		scale: 0.96;
+	}
+	/* The caption has its own layer so the flip beside it cannot nudge the text */
+	.portrait .portrait-credit {
+		height: 30px;
+		line-height: 30px;
+		white-space: nowrap;
+		transform: translateZ(0);
+	}
+	.portrait-artist {
+		display: inline-grid;
+		vertical-align: top;
+	}
+	.portrait-artist > span {
+		grid-area: 1 / 1;
+		justify-self: start;
+		transition:
+			opacity var(--d-quick) linear,
+			visibility 0s;
+	}
+	/* The credit that is turned away is hidden outright once it has faded, so it cannot be clicked or tabbed to */
+	.portrait-artist > [data-side="back"],
+	.portrait.flipped .portrait-artist > [data-side="front"] {
+		opacity: 0;
+		visibility: hidden;
+		transition:
+			opacity var(--d-quick) linear,
+			visibility 0s linear var(--d-quick);
+	}
+	.portrait.flipped .portrait-artist > [data-side="back"] {
+		opacity: 1;
+		visibility: visible;
+		transition:
+			opacity var(--d-quick) linear,
+			visibility 0s;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.portrait-card {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	import { hovers } from "../lib/pointer";
+
+	/* Only the picture starts the flip, and it holds until the pointer or the keyboard focus leaves the whole
+	card. So coming in from below reaches the first credit, and moving down from the turned picture reaches
+	the second. On touch the first tap turns it over and the next one follows the link, the way a phone
+	treats anything that reacts to hover. */
+	const card = document.querySelector<HTMLElement>(".portrait");
+	const face = card?.querySelector<HTMLElement>(".portrait-face");
+
+	if (card && face) {
+		const flip = (back: boolean): void => {
+			card.classList.toggle("flipped", back);
+		};
+
+		face.addEventListener("pointerenter", (event) => {
+			if (hovers(event)) flip(true);
+		});
+		card.addEventListener("pointerleave", (event) => {
+			if (hovers(event)) flip(false);
+		});
+
+		face.addEventListener("focus", () => {
+			if (face.matches(":focus-visible")) flip(true);
+		});
+		card.addEventListener("focusout", (event) => {
+			const next = event.relatedTarget;
+			if (!(next instanceof Node) || !card.contains(next)) flip(false);
+		});
+
+		let turnedByThisTap = false;
+		face.addEventListener("pointerdown", (event) => {
+			if (hovers(event)) return;
+			turnedByThisTap = !card.classList.contains("flipped");
+			if (turnedByThisTap) flip(true);
+		});
+		face.addEventListener("click", (event) => {
+			if (!turnedByThisTap) return;
+			event.preventDefault();
+			turnedByThisTap = false;
+		});
+		document.addEventListener("pointerdown", (event) => {
+			if (hovers(event)) return;
+			if (event.target instanceof Node && !card.contains(event.target)) flip(false);
+		});
+	}
+</script>

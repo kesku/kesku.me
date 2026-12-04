@@ -1,0 +1,12 @@
+---
+// An anchor to another site. Those always open in a new tab.
+//
+// Components that sit inside a sentence, like this one, keep their markup last in the file. Astro prints
+// the gap between the markup and a block after it as a space, which would land between the word and the
+// punctuation that follows it.
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"a">;
+---
+
+<a {...Astro.props} rel="noopener noreferrer" target="_blank"><slot /></a>

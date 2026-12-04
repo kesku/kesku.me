@@ -4,6 +4,8 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import importlib.util
 import os
 from pathlib import Path
+import shutil
+import sys
 import tempfile
 import threading
 import unittest
@@ -23,7 +25,9 @@ def site(path, label, asset):
     (path / "_astro" / asset).write_text(label + " css")
 
 
-class DeploymentTests(unittest.TestCase):
+class DeploymentCase(unittest.TestCase):
+    """A disposable old site, served over HTTP, and a new build waiting to be published."""
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -61,20 +65,22 @@ class DeploymentTests(unittest.TestCase):
         self.server.server_close()
         self.thread.join()
 
-    def migrate(self):
-        deploy.migrate(self.webroot, self.root, self.url, "kesku.me")
-
-    def publish(self, name="new"):
-        deploy.publish(self.source, self.root, name, self.url, "kesku.me")
-
     def get(self, path="/"):
         with urlopen(self.url + path, timeout=5) as response:
             return response.read()
+
+
+# The directory exchange in migrate() is a Linux system call, so these cannot run anywhere else.
+@unittest.skipUnless(sys.platform.startswith("linux"), "migration needs Linux renameat2")
+class MigrationTests(DeploymentCase):
+    def migrate(self):
+        deploy.migrate(self.webroot, self.root, self.url, "kesku.me")
 
     def test_migration_preserves_every_file_and_original_directory(self):
         expected = self.get()
         self.migrate()
         self.assertTrue(self.webroot.is_symlink())
+        self.assertEqual(os.readlink(self.root / "current"), "releases/original")
         self.assertEqual(deploy.manifest(self.webroot), self.before)
         self.assertEqual(deploy.manifest(self.root / "original-webroot"), self.before)
         self.assertEqual(self.get(), expected)
@@ -87,8 +93,28 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(deploy.manifest(self.webroot), self.before)
         self.assertEqual(list(self.base.glob(".kesku-migrate-*")), [])
 
-    def test_publish_verifies_content_and_keeps_old_assets(self):
+    def test_publish_works_on_a_migrated_site(self):
         self.migrate()
+        deploy.publish(self.source, self.root, "new", self.url, "kesku.me")
+        self.assertEqual(self.get(), (self.source / "index.html").read_bytes())
+        self.assertEqual(deploy.manifest(self.root / "original-webroot"), self.before)
+
+
+class PublishTests(DeploymentCase):
+    def setUp(self):
+        """Lay the old site out the way a finished migration leaves it, without the Linux-only exchange."""
+        super().setUp()
+        release = self.root / "releases" / "original"
+        release.parent.mkdir(parents=True)
+        shutil.copytree(self.webroot, release)
+        (self.root / "current").symlink_to("releases/original")
+        self.webroot.rename(self.root / "original-webroot")
+        self.webroot.symlink_to(self.root / "current")
+
+    def publish(self, name="new"):
+        deploy.publish(self.source, self.root, name, self.url, "kesku.me")
+
+    def test_publish_verifies_content_and_keeps_old_assets(self):
         self.publish()
         self.assertEqual(self.get(), (self.source / "index.html").read_bytes())
         self.assertEqual(self.get("/_astro/old.css"), b"old css")
@@ -97,7 +123,6 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(deploy.manifest(self.root / "original-webroot"), self.before)
 
     def test_wrong_asset_body_with_http_200_rolls_back(self):
-        self.migrate()
         self.bad_asset = True
         with self.assertRaises(RuntimeError):
             self.publish()
@@ -106,21 +131,18 @@ class DeploymentTests(unittest.TestCase):
         self.assertFalse((self.root / "previous").exists())
 
     def test_interrupted_publish_rolls_back(self):
-        self.migrate()
         with patch.object(deploy, "probe", side_effect=KeyboardInterrupt):
             with self.assertRaises(KeyboardInterrupt):
                 self.publish()
         self.assertEqual(os.readlink(self.root / "current"), "releases/original")
 
     def test_immutable_asset_collision_keeps_current_site(self):
-        self.migrate()
         (self.source / "_astro" / "old.css").write_text("different content")
         with self.assertRaises(ValueError):
             self.publish()
         self.assertEqual(os.readlink(self.root / "current"), "releases/original")
 
     def test_invalid_build_or_release_never_switches_current(self):
-        self.migrate()
         with self.assertRaises(ValueError):
             self.publish("../outside")
         (self.source / "index.html").unlink()
@@ -129,14 +151,12 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(os.readlink(self.root / "current"), "releases/original")
 
     def test_symlink_build_is_rejected(self):
-        self.migrate()
         (self.source / "leak").symlink_to(self.base)
         with self.assertRaises(ValueError):
             self.publish()
         self.assertEqual(os.readlink(self.root / "current"), "releases/original")
 
     def test_existing_release_is_never_overwritten(self):
-        self.migrate()
         with self.assertRaises(FileExistsError):
             self.publish("original")
         self.assertEqual(deploy.manifest(self.root / "releases" / "original"), self.before)

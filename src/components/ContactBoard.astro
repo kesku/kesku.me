@@ -1,0 +1,188 @@
+---
+import CopyEmail from "@/components/CopyEmail.astro";
+import Ext from "@/components/Ext.astro";
+import PixelMark from "@/components/PixelMark.astro";
+import { contacts, siteConfig } from "@/site-config";
+
+// The link rows, plus the email row.
+const rows = contacts.length + 1;
+---
+
+<section class="band">
+	<div class="container">
+		<h2 class="band-title">I post like twice a month, but DMs are always welcome.</h2>
+		<div class="band-inner" style={`--rows:${String(rows)}`}>
+			<div class="board">
+				<div aria-hidden="true" class="board-head">
+					<span class="eyebrow ink">Where</span><span class="eyebrow ink">Handle</span>
+				</div>
+				{
+					contacts.map(({ handle, href, name }) => (
+						<Ext class="contact" href={href}>
+							<span class="contact-name">{name}</span>
+							<span class="contact-handle">{handle}</span>
+							<span aria-hidden="true" class="contact-go">
+								↗
+							</span>
+						</Ext>
+					))
+				}
+				<CopyEmail class="contact" label="Copy">
+					<span class="contact-name">Email</span>
+					<span class="contact-handle">{siteConfig.email}</span>
+				</CopyEmail>
+			</div>
+			<PixelMark label="Kes's pixel mark" />
+		</div>
+	</div>
+</section>
+
+<style is:global>
+	.band {
+		margin-top: 112px;
+		padding: 72px 0;
+		background: var(--cyan);
+	}
+	.band ::selection {
+		background: #000;
+		color: #fff;
+	}
+	.band-title {
+		max-width: 17em;
+		margin: 0 0 40px;
+		color: #000;
+		font-family: var(--serif);
+		font-size: 48px;
+		font-weight: 400;
+		line-height: 1.05;
+		letter-spacing: -0.01em;
+		text-wrap: balance;
+	}
+	/* The board is its head plus one row per contact. The mark is given that same height, so the two
+	match whatever the number of rows. */
+	.band-inner {
+		--head: 36px;
+		--row: 48px;
+		--mark-size: calc(var(--head) + var(--rows) * var(--row));
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 40px;
+		align-items: start;
+	}
+	.board {
+		background: var(--bg);
+	}
+	.board ::selection {
+		background: var(--cyan);
+		color: #000;
+	}
+	.board-head,
+	.contact {
+		display: grid;
+		grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.5fr) 64px;
+		gap: 16px;
+		align-items: center;
+		padding: 0 24px;
+	}
+	.board-head {
+		min-height: var(--head);
+		padding-block: 8px;
+		background: var(--fill);
+		border-top: 1px solid var(--rule);
+		border-bottom: 1px solid var(--rule);
+	}
+	.contact {
+		width: 100%;
+		min-height: var(--row);
+		border-bottom: 1px solid var(--rule);
+		transition: background-color var(--d-quick) linear;
+	}
+	.contact:last-child {
+		border-bottom: 0;
+	}
+	.contact:focus-visible {
+		outline-offset: -2px;
+	}
+	.contact-name {
+		font-size: 15px;
+	}
+	.contact-handle {
+		overflow: hidden;
+		color: var(--soft);
+		font-family: var(--mono);
+		font-size: 13px;
+		line-height: 1.5;
+		letter-spacing: 0;
+		font-feature-settings: "zero";
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	/* The last cell of a row: an arrow on a link row, the copy label on the email row */
+	.contact-go,
+	.contact .copy-label {
+		justify-self: end;
+		color: var(--muted);
+		font-size: 13px;
+	}
+	.contact-go {
+		transition:
+			color var(--d-quick) linear,
+			translate var(--d-fast) var(--ease-out);
+	}
+	.contact .copy-label {
+		justify-items: end;
+		transition: color var(--d-quick) linear;
+	}
+	@media (hover: hover) {
+		.contact:hover {
+			background: var(--fill);
+		}
+		.contact:hover .contact-go,
+		.contact:hover .copy-label {
+			color: var(--ink);
+		}
+		.contact:hover .contact-go {
+			translate: 2px -2px;
+		}
+	}
+	/* After the hover rules, so "Copied" stays cyan while the pointer is still on the row */
+	.contact.copied .copy-label {
+		color: var(--cyan);
+	}
+	/* Below this the board gets too narrow beside the mark, so the mark goes underneath */
+	@media (max-width: 760px) {
+		.band-inner {
+			--mark-size: 192px;
+			grid-template-columns: 1fr;
+		}
+	}
+	@media (max-width: 640px) {
+		.band {
+			margin-top: 72px;
+			padding: 40px 0;
+		}
+		.band-title {
+			margin-bottom: 24px;
+			font-size: 32px;
+		}
+		.band-inner {
+			--row: 52px;
+			--mark-size: 168px;
+		}
+		.board-head {
+			display: none;
+		}
+		.contact {
+			grid-template-columns: 60px minmax(0, 1fr) auto;
+			padding: 0 16px;
+		}
+		.contact-handle {
+			font-size: 12px;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.contact-go {
+			transition: none;
+		}
+	}
+</style>
