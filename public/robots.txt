@@ -1,5 +1,8 @@
 User-agent: *
+Content-Signal: search=yes, ai-input=yes
 Allow: /
 
 User-agent: ExaSearchBot
-Allow: *
+Allow: /
+
+Sitemap: https://kesku.me/sitemap-index.xml
