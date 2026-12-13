@@ -1,0 +1,320 @@
+---
+import express from "@/assets/railway/express.png";
+import valley from "@/assets/railway/valley.png";
+
+// Positions are in the valley's pixel grid. Negative rows reach into the sky
+// above the horizon, in the gaps around the intro and portrait.
+const stars = [
+	[94, 24],
+	[201, 17],
+	[271, 30],
+	[361, 42],
+	[407, 20],
+	[455, 12],
+	[497, 31],
+	[541, 14],
+	[605, 34],
+	[643, 15],
+	[727, 25],
+	[792, 12],
+	[817, 35],
+	[930, 20],
+	[190, -64],
+	[557, -38],
+	[584, -113],
+	[830, -84],
+	[449, -6],
+];
+---
+
+<div class="railway">
+	<div class="valley">
+		<img alt="" height={valley.height} src={valley.src} width={valley.width} />
+		<div aria-hidden="true" class="glints">
+			{
+				stars.map(([x, y], i) => (
+					<i
+						class:list={["star", { high: y < -10 }]}
+						style={`left:${x}px;top:${y}px;animation-delay:-${(i * 2.71).toFixed(2)}s`}
+					/>
+				))
+			}
+			<i class="reflection"></i>
+			<i class="reflection"></i>
+		</div>
+		<button aria-label="Give the night train a green light" class="dispatch" disabled type="button"
+		></button>
+		<img alt="" class="express" height={express.height} src={express.src} width={express.width} />
+	</div>
+</div>
+
+<style>
+	.railway {
+		--scale: 1;
+		overflow-x: clip;
+		height: calc(144px * var(--scale));
+	}
+	/* Keep a useful static scene before the script runs or with JS disabled. */
+	@media (min-width: 1025px) {
+		.railway {
+			--scale: 2;
+		}
+	}
+	@media (min-width: 2049px) {
+		.railway {
+			--scale: 3;
+		}
+	}
+	.valley {
+		/* Every layer uses the original pixel coordinates. Scale the group once
+			so the browser can't round individual sprites to different sizes. */
+		position: relative;
+		width: 1024px;
+		transform-origin: top left;
+		transform: translate(var(--left, calc(50vw - 512px * var(--scale))), var(--top, 0px))
+			scale(var(--scale));
+	}
+	img {
+		width: 100%;
+		image-rendering: pixelated;
+	}
+	.glints {
+		pointer-events: none;
+	}
+	.star,
+	.reflection {
+		position: absolute;
+		opacity: 0.28;
+	}
+	.star {
+		width: 11px;
+		height: 11px;
+		margin: -5px;
+		background: url("../assets/railway/spark.png") no-repeat;
+		image-rendering: pixelated;
+	}
+	@media (max-width: 1120px), (min-width: 2049px) {
+		.high {
+			display: none;
+		}
+	}
+	/* Broken streaks of moonlight within the central arch. */
+	.reflection {
+		top: 103px;
+		left: 562px;
+		width: 4px;
+		height: 1px;
+		background: #fff2bc;
+		box-shadow:
+			5px 7px #ffdfa4,
+			-4px 14px #f4ce9f,
+			1px 22px #d2b88a;
+	}
+	.reflection + .reflection {
+		position: absolute;
+		width: 6px;
+		height: 1px;
+		top: 107px;
+		left: 560px;
+		background: #fff1c4;
+		box-shadow:
+			3px 8px #fedad0,
+			0 15px #e9cfa4;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.star {
+			animation: sparkle 7s ease-in-out infinite;
+		}
+		.star:nth-child(3n) {
+			animation-duration: 9s;
+		}
+		.star:nth-child(3n + 1) {
+			animation-duration: 5.6s;
+		}
+		.reflection {
+			animation: shimmer 3.4s ease-in-out infinite alternate;
+		}
+		.reflection + .reflection {
+			animation-duration: 2.2s;
+			animation-direction: alternate-reverse;
+		}
+		.railway:not(.visible) .glints i {
+			animation-play-state: paused;
+		}
+	}
+	@keyframes sparkle {
+		0%,
+		48%,
+		100% {
+			opacity: 0.1;
+		}
+		22% {
+			opacity: 1;
+		}
+	}
+	@keyframes shimmer {
+		from {
+			opacity: 0.12;
+		}
+		to {
+			opacity: 0.7;
+		}
+	}
+	/* Anchor the train directly to the rails, independent of the hit area. */
+	.express,
+	.dispatch {
+		position: absolute;
+		left: 415px;
+	}
+	.express {
+		/* Rails at y=88, wheels at y=17 in the sprite. */
+		top: 71px;
+		width: 214px;
+		pointer-events: none;
+	}
+	/* Include the signal in the train's hit area. */
+	.dispatch {
+		appearance: none;
+		top: 52px;
+		width: 226px;
+		height: 57px;
+	}
+	.dispatch:disabled {
+		cursor: default;
+	}
+	/* The headlight connects keyboard focus and the intro link to the train. */
+	.dispatch::before {
+		content: "";
+		position: absolute;
+		top: 19px;
+		left: 184px;
+		width: 29px;
+		height: 19px;
+		background: url("../assets/railway/beam.png") no-repeat;
+		image-rendering: pixelated;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity var(--d-quick) linear;
+	}
+	.dispatch:focus-visible::before,
+	:global(.hero:has(.train.on)) .dispatch::before {
+		opacity: 0.85;
+	}
+	.dispatch.running::before {
+		visibility: hidden;
+	}
+	@property --train-offset {
+		syntax: "<length>";
+		inherits: false;
+		initial-value: 0px;
+	}
+	.dispatch.running + .express {
+		/* Snap the eased position to the same grid as the rails. */
+		transform: translateX(var(--train-offset));
+		transform: translateX(round(var(--train-offset), 1px));
+		animation: round-trip 4s linear;
+	}
+	.valley::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: url("../assets/railway/pines.png") center / 100% 100%;
+		image-rendering: pixelated;
+		pointer-events: none;
+		z-index: 1;
+	}
+	.valley::after {
+		content: "";
+		position: absolute;
+		left: 622px;
+		top: 66px;
+		width: 9px;
+		aspect-ratio: 9 / 24;
+		background: url("../assets/railway/signal.png") left / 200% 100%;
+		image-rendering: pixelated;
+		pointer-events: none;
+	}
+	.valley:has(.running)::after {
+		background-position: right;
+	}
+	@media (max-width: 900px) {
+		.dispatch.running + .express {
+			animation-duration: 2.8s;
+		}
+	}
+	@keyframes round-trip {
+		0% {
+			--train-offset: 0px;
+			animation-timing-function: cubic-bezier(0.4, 0, 0.85, 0.78);
+		}
+		50% {
+			--train-offset: calc(50vw / var(--scale) + 98px);
+			animation-timing-function: step-end;
+		}
+		50.01% {
+			--train-offset: calc(-50vw / var(--scale) - 118px);
+			animation-timing-function: cubic-bezier(0.15, 0.22, 0.6, 1);
+		}
+		100% {
+			--train-offset: 0px;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.dispatch.running + .express {
+			animation: lights 900ms ease-in-out;
+		}
+		@keyframes lights {
+			50% {
+				filter: brightness(1.6);
+			}
+		}
+	}
+</style>
+
+<script>
+	const railway = document.querySelector<HTMLElement>(".railway");
+	const dispatch = railway?.querySelector<HTMLButtonElement>(".dispatch");
+	const train = railway?.querySelector<HTMLImageElement>(".express");
+	if (railway && dispatch && train) {
+		const hero = railway.closest<HTMLElement>(".night");
+		const syncPixels = (): void => {
+			const density = window.devicePixelRatio;
+			const box = railway.getBoundingClientRect();
+			const target = Math.min(2, Math.max(1, box.width / 720));
+			// Each source pixel must fill whole device pixels. Always cover the viewport.
+			const pixels = Math.max(
+				Math.round(target * density),
+				Math.ceil((box.width * density) / 1024),
+			);
+			const left = Math.round((box.width * density) / 2) - 512 * pixels;
+			// Chromium rounds the layout origin to CSS pixels before transforming the scene.
+			const top = Math.round(box.top + window.scrollY) * density;
+			railway.style.setProperty("--scale", String(pixels / density));
+			railway.style.setProperty("--left", `${String(left / density)}px`);
+			railway.style.setProperty("--top", `${String((Math.round(top) - top) / density)}px`);
+			hero?.style.setProperty("--screen-pixel", `${String(1 / density)}px`);
+		};
+		syncPixels();
+		if (hero) new ResizeObserver(syncPixels).observe(hero);
+		window.addEventListener("resize", syncPixels);
+		let inView = false;
+		const updateSky = (): void => {
+			railway.classList.toggle("visible", inView && !document.hidden);
+		};
+		new IntersectionObserver(([entry]) => {
+			inView = entry.isIntersecting;
+			updateSky();
+		}).observe(railway);
+		document.addEventListener("visibilitychange", updateSky);
+
+		dispatch.disabled = false;
+		dispatch.addEventListener("click", () => {
+			dispatch.classList.add("running");
+		});
+		const stop = (): void => {
+			dispatch.classList.remove("running");
+		};
+		train.addEventListener("animationend", stop);
+		train.addEventListener("animationcancel", stop);
+	}
+</script>

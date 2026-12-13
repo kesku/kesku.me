@@ -1,6 +1,17 @@
 <span class="eyebrow ink clock"
-	><i aria-hidden="true" class="clock-pip"></i><span class="clock-time">UK</span><span
-		class="clock-note">on PT hours</span
+	><svg
+		aria-hidden="true"
+		class="clock-pip"
+		fill="currentColor"
+		height="12"
+		viewBox="0 0 12 12"
+		width="12"
+	>
+		<path class="awake" d="M3 3h6v6H3z"></path>
+		<path class="sleep" d="M4 0h2v1H5v4h1v1h1v1h4V6h1v2h-1v2h-1v1H8v1H4v-1H2v-1H1V8H0V4h1V2h1V1h2z"
+		></path>
+	</svg><span class="clock-time">UK</span><span
+		><span class="clock-note"></span><span class="clock-detail">on PT hours</span></span
 	></span
 >
 
@@ -13,16 +24,22 @@
 		white-space: nowrap;
 	}
 	.clock-pip {
-		width: 7px;
-		height: 7px;
-		background: var(--cyan);
+		color: var(--cyan);
+	}
+	.clock.asleep .awake,
+	.clock:not(.asleep) .sleep {
+		display: none;
 	}
 	.clock.asleep .clock-pip {
-		background: none;
-		box-shadow: inset 0 0 0 1px var(--muted);
+		color: #ffe6af;
 	}
 	.clock-time {
 		color: var(--ink);
+	}
+	@media (max-width: 380px) {
+		.clock-detail {
+			display: none;
+		}
 	}
 </style>
 
@@ -33,8 +50,9 @@
 	const clock = document.querySelector<HTMLElement>(".clock");
 	const time = clock?.querySelector(".clock-time");
 	const note = clock?.querySelector(".clock-note");
+	const detail = clock?.querySelector(".clock-detail");
 
-	if (clock && time && note) {
+	if (clock && time && note && detail) {
 		const ukTime = new Intl.DateTimeFormat("en-GB", {
 			hour: "2-digit",
 			hour12: false,
@@ -47,9 +65,8 @@
 			const asleep = hour >= SLEEPS_AT && hour < WAKES_AT;
 			clock.classList.toggle("asleep", asleep);
 			time.textContent = `${now} UK`;
-			note.textContent = asleep
-				? `asleep until about ${String(WAKES_AT)}:00`
-				: "awake, on PT hours";
+			note.textContent = asleep ? "asleep" : "awake";
+			detail.textContent = asleep ? ` until about ${String(WAKES_AT)}:00` : ", on PT hours";
 		};
 
 		tick();

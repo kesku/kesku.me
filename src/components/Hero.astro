@@ -1,64 +1,133 @@
 ---
 interface Props {
-	eyebrow: string;
+	eyebrow?: string;
 }
 
 const { eyebrow } = Astro.props;
 ---
 
-<header class="hero">
+<header class:list={["hero", { night: Astro.slots.has("landscape") }]}>
 	<div class:list={["container", { "hero-grid": Astro.slots.has("aside") }]}>
 		<div class="hero-intro">
-			<div class="eyebrow">[{eyebrow}]</div>
+			{eyebrow && <div class="eyebrow">[{eyebrow}]</div>}
 			<slot />
 		</div>
 		<slot name="aside" />
 	</div>
+	<slot name="landscape" />
 </header>
 
 <style is:global>
 	.hero {
 		padding: 96px 0 0;
 	}
-	.hero-grid {
+	.night {
+		padding-top: clamp(64px, 6vw, 96px);
+		background: linear-gradient(var(--bg), #080e17 60%);
+	}
+	.night .hero-grid {
 		display: grid;
 		grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
 		gap: 40px;
-		align-items: start;
+		align-items: center;
+		padding-bottom: 24px;
+		position: relative;
+	}
+	.night .hero-grid::before {
+		content: "";
+		position: absolute;
+		inset: -64px calc(50% - 50vw) 0;
+		background: url("../assets/railway/stars.png") center bottom / 1024px 288px;
+		@supports (width: round(1px, 1px)) {
+			--star-pixel: round(2px, var(--screen-pixel, 1px));
+			background-size: calc(512 * var(--star-pixel)) calc(144 * var(--star-pixel));
+		}
+		image-rendering: pixelated;
+		mask-image: linear-gradient(transparent, rgb(0 0 0 / 0.5) 80%, #000);
+		pointer-events: none;
 	}
 	.hero-grid > :last-child {
 		justify-self: end;
 	}
 	.hero-intro {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 24px;
 	}
+	.night .h1 {
+		font-size: clamp(58px, 7vw, 84px);
+		letter-spacing: -0.03em;
+	}
 	.hero-intro > p {
 		max-width: 560px;
 		color: var(--soft);
 		font-size: 20px;
-		line-height: 1.35;
+	}
+	.night .hero-intro > p {
+		max-width: 510px;
+		color: rgb(231 243 255 / 0.83);
+		font-size: 22px;
+		line-height: 1.4;
+	}
+	.night .btn {
+		gap: 10px;
+		min-height: 38px;
+		padding-inline: 16px;
+		border-radius: 4px;
+	}
+	.night .btn.gray {
+		background: #182332;
+	}
+	@media (hover: hover) {
+		.night .btn.gray:hover {
+			background: var(--cyan);
+		}
 	}
 	@media (max-width: 900px) {
-		.hero-grid {
+		.night .hero-grid {
 			grid-template-columns: minmax(0, 1fr) auto;
 			gap: 32px;
 		}
-	}
-	@media (max-width: 640px) {
-		.hero {
-			padding-top: 48px;
+		.night .hero-intro > p {
+			font-size: 20px;
 		}
-		.hero-grid {
-			grid-template-columns: 1fr;
-			gap: 40px;
+	}
+	@media (max-width: 680px) {
+		.night {
+			padding-top: 40px;
+		}
+		.night .hero-grid {
+			gap: 22px 8px;
+			padding-bottom: 20px;
+		}
+		.night .hero-intro {
+			display: contents;
+		}
+		.night .h1 {
+			font-size: clamp(32px, 11.8vw, 64px);
+			padding-top: 0.15em;
 		}
 		.hero-grid > :last-child {
-			justify-self: start;
+			grid-area: 1 / 2;
 		}
-		.hero-intro > p {
+		.night .hero-intro > p,
+		.night .hero-intro > .btns {
+			grid-column: 1 / -1;
+			position: relative;
+		}
+	}
+	@media (max-width: 360px) {
+		.night .btn {
+			padding-inline: 10px;
+		}
+	}
+	@media (max-width: 640px) {
+		.hero:not(.night) {
+			padding-top: 48px;
+		}
+		.hero:not(.night) .hero-intro > p {
 			font-size: 19px;
 		}
 	}
