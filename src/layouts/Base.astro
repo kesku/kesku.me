@@ -5,13 +5,16 @@ import switzer from "@/assets/fonts/switzer-var.woff2?url";
 import TopBar from "@/components/TopBar.astro";
 import { siteConfig } from "@/site-config";
 
+import { markdownPath } from "../../scripts/markdown";
 import "../styles/global.css";
 
 interface Props {
+	/** Content pages get a Markdown twin at build time; pages like the 404 do not. */
+	markdown?: boolean;
 	title?: string;
 }
 
-const { title } = Astro.props;
+const { markdown = true, title } = Astro.props;
 
 const pageTitle = `${title ?? siteConfig.handle} • ${siteConfig.title}`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -28,6 +31,11 @@ const imageURL = new URL(portrait.src, Astro.site);
 
 		<link href="/icon.svg" rel="icon" type="image/svg+xml" />
 		<link href={canonicalURL} rel="canonical" />
+		{
+			markdown && (
+				<link href={markdownPath(Astro.url.pathname)} rel="alternate" type="text/markdown" />
+			)
+		}
 		<link as="font" crossorigin href={newsreader} rel="preload" type="font/woff2" />
 		<link as="font" crossorigin href={switzer} rel="preload" type="font/woff2" />
 
