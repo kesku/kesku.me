@@ -4,7 +4,6 @@ import { Image } from "astro:assets";
 import back from "@/assets/about-kesku-isukash.png";
 import front from "@/assets/about-kesku.png";
 import Ext from "@/components/Ext.astro";
-import Link from "@/components/Link.astro";
 import { siteConfig } from "@/site-config";
 ---
 
@@ -16,41 +15,88 @@ import { siteConfig } from "@/site-config";
 				densities={[1, 2]}
 				fetchpriority="high"
 				loading="eager"
+				quality={95}
 				src={front}
-				width={210}
+				width={200}
 			/>
 			<Image
 				alt="Illustrated character with blue hair and rabbit ears, holding a coffee"
 				densities={[1, 2]}
+				quality={95}
 				src={back}
-				width={210}
+				width={200}
 			/>
 		</span>
+		<span aria-hidden="true" class="portrait-stars"><i></i><i></i><i></i></span>
 	</Ext>
-	<figcaption class="eyebrow ink portrait-credit">
-		PFP art by <span class="portrait-artist"
-			><span data-side="front"><Link href="https://x.com/romye_99">@romye_99</Link></span><span
-				data-side="back"><Link href="https://twitter.com/isukash">@isukash</Link></span
-			></span
-		>
+	<figcaption class="portrait-credit">
+		<span class="portrait-prefix">Art by </span><span class="portrait-artist">
+			<Ext data-side="front" href="https://x.com/romye_99">@romye_99</Ext>
+			<Ext data-side="back" href="https://twitter.com/isukash">@isukash</Ext>
+		</span>
 	</figcaption>
 </figure>
 
 <style is:global>
 	.portrait {
-		--cell: 15px;
-		width: calc(18 * var(--cell));
-		padding: calc(2 * var(--cell)) calc(2 * var(--cell)) var(--cell);
-		background-color: var(--fill);
-		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15'%3E%3Cg stroke='rgb(255 255 255 / .1)' stroke-dasharray='1 2' shape-rendering='crispEdges'%3E%3Cline x1='.5' y1='0' x2='.5' y2='15'/%3E%3Cline x1='0' y1='.5' x2='15' y2='.5'/%3E%3C/g%3E%3C/svg%3E");
-		background-size: var(--cell) var(--cell);
+		--orbit: url("../assets/railway/orbit-160.png");
+		width: 320px;
+		text-align: center;
 	}
 	.portrait-face {
 		position: relative;
 		display: block;
-		width: calc(14 * var(--cell));
-		height: calc(14 * var(--cell));
+		margin: 0 auto;
+		width: 62.5%;
+		aspect-ratio: 1;
+		border-radius: 50%;
 		perspective: 900px;
+	}
+	.portrait-face::before,
+	.portrait-face::after,
+	.portrait-stars i {
+		content: "";
+		position: absolute;
+		inset: 0 -30%;
+		pointer-events: none;
+		background: var(--orbit) left / 500% 100% no-repeat;
+		image-rendering: pixelated;
+	}
+	.portrait-face::after {
+		background-position: 25%;
+	}
+	.portrait-stars i {
+		z-index: 1;
+		background-position: 50%;
+	}
+	.portrait-stars i:nth-child(2) {
+		background-position: 75%;
+	}
+	.portrait-stars i:last-child {
+		background-position: right;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.portrait-stars i {
+			animation: portrait-sparkle 5.8s ease-in-out -0.5s infinite;
+		}
+		.portrait-stars i:nth-child(2) {
+			animation-duration: 6.9s;
+			animation-delay: -4.7s;
+		}
+		.portrait-stars i:last-child {
+			animation-duration: 4.9s;
+			animation-delay: -3.2s;
+		}
+	}
+	@keyframes portrait-sparkle {
+		0%,
+		48%,
+		100% {
+			opacity: 0.18;
+		}
+		18% {
+			opacity: 1;
+		}
 	}
 	.portrait-card {
 		position: absolute;
@@ -65,51 +111,76 @@ import { siteConfig } from "@/site-config";
 		inset: 0;
 		width: 100%;
 		height: 100%;
+		border-radius: 50%;
 		backface-visibility: hidden;
-		outline: 1px solid rgb(255 255 255 / 0.1);
-		outline-offset: -1px;
 	}
-	.portrait-card img + img {
-		transform: rotateY(180deg);
-	}
+	.portrait-card img + img,
 	.portrait.flipped .portrait-card {
 		transform: rotateY(180deg);
 	}
 	.portrait-face:active .portrait-card {
 		scale: 0.96;
 	}
-	.portrait .portrait-credit {
-		height: calc(2 * var(--cell));
-		line-height: calc(2 * var(--cell));
+	.portrait-credit {
+		position: relative;
+		background: radial-gradient(ellipse min(50%, 90px) 50%, #080e17 65%, transparent);
+		margin-top: 10px;
+		font-size: 13px;
+		line-height: 24px;
+		letter-spacing: 0;
+		color: var(--muted);
 		white-space: nowrap;
-		/* Its own layer, or the flip beside it shifts this text by a fraction of a pixel */
-		transform: translateZ(0);
 	}
 	.portrait-artist {
 		display: inline-grid;
 		vertical-align: top;
 	}
-	.portrait-artist > span {
+	.portrait-artist > a {
 		grid-area: 1 / 1;
-		justify-self: start;
-		transition:
-			opacity var(--d-quick) linear,
-			visibility 0s;
+		color: var(--soft);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		text-decoration-color: var(--rule);
 	}
-	.portrait-artist > [data-side="back"],
-	.portrait.flipped .portrait-artist > [data-side="front"] {
-		opacity: 0;
+	.portrait-artist > a:hover {
+		color: var(--ink);
+		text-decoration-color: var(--cyan);
+	}
+	.portrait:not(.flipped) [data-side="back"],
+	.portrait.flipped [data-side="front"] {
 		visibility: hidden;
-		transition:
-			opacity var(--d-quick) linear,
-			visibility 0s linear var(--d-quick);
 	}
-	.portrait.flipped .portrait-artist > [data-side="back"] {
-		opacity: 1;
-		visibility: visible;
-		transition:
-			opacity var(--d-quick) linear,
-			visibility 0s;
+	@media (max-width: 900px) {
+		.portrait {
+			--orbit: url("../assets/railway/orbit-120.png");
+			width: 240px;
+		}
+	}
+	@media (max-width: 680px) {
+		.portrait {
+			--orbit: url("../assets/railway/orbit-160.png");
+			width: 160px;
+		}
+		.portrait-credit {
+			margin-top: 6px;
+			font-size: 11px;
+		}
+		.portrait-prefix {
+			position: absolute;
+			clip-path: inset(50%);
+		}
+	}
+	@media (max-width: 499px) {
+		.portrait {
+			--orbit: url("../assets/railway/orbit-120.png");
+			width: 120px;
+		}
+	}
+	@media (max-width: 379px) {
+		.portrait {
+			--orbit: url("../assets/railway/orbit-96.png");
+			width: 96px;
+		}
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.portrait-card {

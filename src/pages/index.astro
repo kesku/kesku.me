@@ -7,6 +7,7 @@ import Ext from "@/components/Ext.astro";
 import Headline from "@/components/Headline.astro";
 import Hero from "@/components/Hero.astro";
 import Link from "@/components/Link.astro";
+import NightTrain from "@/components/NightTrain.astro";
 import Portrait from "@/components/Portrait.astro";
 import RepoLink from "@/components/RepoLink.astro";
 import Section from "@/components/Section.astro";
@@ -35,7 +36,7 @@ const profile = {
 
 <Base>
 	<script is:inline set:html={JSON.stringify(profile)} slot="head" type="application/ld+json" />
-	<Hero eyebrow="kesku">
+	<Hero>
 		<Headline text="Call me Kes!" />
 		<p>
 			I make computers do stuff. Right now I do things at <Link href="https://exa.ai/">Exa</Link>,
@@ -45,10 +46,24 @@ const profile = {
 			>.
 		</p>
 		<div class="btns">
-			<Ext class="btn solid" href={siteConfig.x.href}>DM me on X</Ext>
-			<CopyEmail class="btn gray" label="Copy email" />
+			<Ext class="btn solid" href={siteConfig.x.href}
+				>DM me on X<svg
+					aria-hidden="true"
+					fill="currentColor"
+					height="12"
+					viewBox="0 0 12 12"
+					width="12"><path d="M3 0h9v9h-2V3H9v2H7v2H5v2H3v2H1V9h2V7h2V5h2V3h2V2H3z"></path></svg
+				></Ext
+			>
+			<CopyEmail class="btn gray" label="Copy email"
+				><svg aria-hidden="true" fill="currentColor" height="14" viewBox="0 0 14 14" width="14"
+					><path d="M4 0h10v10h-3V9h2V1H5v2H4zM0 4h10v10H0zm1 1v8h8V5z" fill-rule="evenodd"
+					></path></svg
+				></CopyEmail
+			>
 		</div>
 		<Portrait slot="aside" />
+		<NightTrain slot="landscape" />
 	</Hero>
 
 	<Section eyebrow="Work" title="At Exa I work on developer experience">

@@ -5,12 +5,13 @@ interface Props {
 }
 
 const { eyebrow, title } = Astro.props;
+const id = eyebrow.toLowerCase().replaceAll(" ", "-");
 ---
 
 <section class="section">
-	<div class="section-grid container">
+	<div class="section-grid container" id={id}>
 		<div class="section-head">
-			<div class="eyebrow">[{eyebrow}]</div>
+			<a class="eyebrow permalink" href={`#${id}`}><span aria-hidden="true">#</span>{eyebrow}</a>
 			<h2 class="h2">{title}</h2>
 		</div>
 		<div class="section-body">
@@ -22,12 +23,28 @@ const { eyebrow, title } = Astro.props;
 <style is:global>
 	.section {
 		padding: 96px 0 0;
+		/* Hidden peek labels may extend beyond the viewport until activated. */
+		overflow-x: clip;
+	}
+	.night + .section {
+		padding-top: 48px;
 	}
 	.section-grid {
 		display: grid;
 		grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
 		gap: 40px;
 		align-items: start;
+	}
+	.permalink {
+		align-self: flex-start;
+		padding-block: 6px;
+		margin-block: -6px;
+	}
+	.permalink:is(:hover, :focus-visible),
+	.section-grid:target .permalink {
+		color: var(--ink);
+		text-decoration: underline var(--cyan);
+		text-underline-offset: 0.3em;
 	}
 	.section-head {
 		display: flex;
