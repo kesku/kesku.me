@@ -1,0 +1,228 @@
+---
+import Ext from "@/components/Ext.astro";
+import Headline from "@/components/Headline.astro";
+import ProjectLink from "@/components/ProjectLink.astro";
+import ProjectTrain from "@/components/ProjectTrain.astro";
+import Workshop from "@/components/Workshop.astro";
+import Base from "@/layouts/Base.astro";
+
+import { githubStars } from "../../scripts/github-stars";
+import { contributions, projects } from "../data/projects";
+
+const stars = await githubStars([
+	...projects.map(({ repo }) => `kesku/${repo}`),
+	...contributions.flatMap(({ repos }) => repos),
+]);
+---
+
+<Base
+	description="Explore Kes’s side projects, including Duo Workspace, Beeper MCP and Riptide, and contributions to Exa, Perplexity, LangChain and the Vercel AI SDK."
+	title="Projects and open source"
+>
+	<div class="container">
+		<header>
+			<div>
+				<Headline text="Projects" />
+				<p>Most are experiments, some are useful tools, and a few are actually finished.</p>
+			</div>
+			<Workshop />
+		</header>
+		<section id="personal">
+			<h2 class="h2">Side projects</h2>
+			<ul>
+				{
+					projects.map(({ description, name, repo }) => (
+						<li>
+							<h3>
+								<ProjectLink
+									label={name}
+									repo={`kesku/${repo}`}
+									stars={stars[`kesku/${repo}`]?.count}
+								/>
+							</h3>
+							<p>{description}</p>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+		<ProjectTrain />
+		<section id="contributions">
+			<h2 class="h2">Projects I contribute to</h2>
+			<ul>
+				{
+					contributions.map(({ description, repos }) => (
+						<li>
+							{repos.map((repo) => (
+								<div>
+									<ProjectLink repo={repo} stars={stars[repo]?.count} />
+								</div>
+							))}
+							<p>{description}</p>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+		<footer>
+			<a href="/">← Back home</a>{" "}<Ext href="https://github.com/kesku">More on GitHub ↗</Ext>
+		</footer>
+	</div>
+</Base>
+
+<style>
+	header {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 480px;
+		gap: 32px;
+		align-items: center;
+		padding-block: 56px;
+	}
+	header :global(h1) {
+		font-size: clamp(60px, 7vw, 84px);
+		letter-spacing: -0.03em;
+	}
+	header p {
+		margin-top: 20px;
+		font-size: 22px;
+		line-height: 1.4;
+		max-width: 19em;
+		color: var(--soft);
+	}
+	section {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2.25fr);
+		gap: 32px;
+		padding-block: 52px 64px;
+		border-top: 1px solid var(--rule);
+	}
+	ul {
+		padding: 0;
+		margin: 0;
+		list-style: none;
+	}
+	#personal {
+		padding-bottom: 16px;
+	}
+	#contributions {
+		border-top: 0;
+		padding-top: 38px;
+	}
+	@media (min-width: 721px) {
+		h2 {
+			align-self: start;
+			position: sticky;
+			top: 88px;
+			text-wrap: balance;
+		}
+	}
+	#personal li + li {
+		margin-top: 24px;
+		border-top: 1px solid var(--rule);
+		padding-top: 24px;
+	}
+	h3 {
+		margin: 0;
+		font-family: var(--serif);
+		font-size: 26px;
+		font-weight: 400;
+		letter-spacing: -0.01em;
+		line-height: 1.2;
+	}
+	h3 :global(.repo-name) {
+		padding-top: var(--fill-lift);
+		text-decoration: underline var(--cyan) 1px;
+		text-underline-offset: 4px;
+	}
+	#contributions ul {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+		column-gap: 28px;
+		margin-top: -16px;
+	}
+	#contributions :global(.project-link) {
+		font-weight: 500;
+		font-size: clamp(14px, 4.65cqi, 16px);
+		letter-spacing: 0;
+	}
+	li {
+		position: relative;
+	}
+	#contributions li {
+		container-type: inline-size;
+		padding-block: 18px;
+		border-bottom: 1px solid var(--rule);
+	}
+	#personal :global(.project-link)::after,
+	#contributions li > div:only-of-type :global(.project-link)::after {
+		position: absolute;
+		content: "";
+		inset: 0;
+	}
+	#contributions p {
+		margin-top: 6px;
+		font-size: 16px;
+		line-height: 1.4;
+		text-wrap: pretty;
+	}
+	footer :global(a:is(:hover, :focus-visible)) {
+		text-decoration: underline var(--cyan);
+		text-underline-offset: 4px;
+	}
+	li p {
+		font-size: 18px;
+		line-height: 1.5;
+		margin-top: 8px;
+		color: var(--soft);
+	}
+	footer {
+		display: flex;
+		justify-content: space-between;
+		border-top: 1px solid var(--rule);
+		padding-block: 28px 48px;
+	}
+	@media (max-width: 900px) {
+		header {
+			grid-template-columns: minmax(0, 1fr) 360px;
+		}
+		section {
+			grid-template-columns: 180px 1fr;
+		}
+		header p {
+			font-size: 20px;
+		}
+	}
+	@media (max-width: 720px) {
+		header,
+		section {
+			grid-template-columns: 1fr;
+			padding-block: 40px;
+		}
+		header {
+			gap: 24px;
+		}
+		header p {
+			margin-top: 12px;
+			max-width: 23em;
+		}
+		h2 {
+			font-family: var(--mono);
+			text-transform: uppercase;
+			color: var(--cyan);
+			font-size: 12px;
+			letter-spacing: 0.04em;
+		}
+		section {
+			gap: 24px;
+		}
+		h3 {
+			font-size: 24px;
+		}
+		li p {
+			font-size: 17px;
+		}
+		#personal {
+			padding-bottom: 12px;
+		}
+	}
+</style>
