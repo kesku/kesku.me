@@ -1,7 +1,6 @@
 // Rebuild the native-resolution pixel art with `node scripts/railway.mjs`.
 // The site serves only the PNGs. All coordinates are source pixels.
-import { fileURLToPath } from "node:url";
-import sharp from "sharp";
+import { color, glow, H, mix, pixel, rect, save, stamp, W } from "./pixels.mjs";
 
 let seed = 2647;
 function random() {
@@ -10,19 +9,6 @@ function random() {
 }
 const int = (a, b) => a + Math.floor(random() * (b - a + 1)),
 	pick = (a) => a[int(0, a.length - 1)];
-const H = 144,
-	W = 1024;
-const buf = Buffer.alloc(W * H * 4);
-function color(c) {
-	return typeof c === "string" ? [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16)) : c;
-}
-function glow(cx, cy, r, c, a, ry = r) {
-	for (let y = -ry; y <= ry; y++)
-		for (let x = -r; x <= r; x++) {
-			const d = (x / r) ** 2 + (y / ry) ** 2;
-			if (d < 1) pixel(cx + x, cy + y, c, a * (1 - Math.sqrt(d)) ** 2);
-		}
-}
 function line(points, x) {
 	for (let i = 1; i < points.length; i++) {
 		const [u, a] = points[i - 1],
@@ -31,24 +17,6 @@ function line(points, x) {
 	}
 	return points.at(-1)[1];
 }
-function mix(a, b, t) {
-	a = color(a);
-	b = color(b);
-	return a.map((v, i) => Math.round(v + (b[i] - v) * Math.max(0, Math.min(1, t))));
-}
-function pixel(x, y, c, a = 1) {
-	if (a <= 0) return;
-	x = Math.round(x);
-	y = Math.round(y);
-	if (x < 0 || x >= W || y < 0 || y >= H) return;
-	const i = (y * W + x) * 4;
-	c = color(c);
-	const old = buf[i + 3] / 255,
-		alpha = a + old * (1 - a);
-	for (let j = 0; j < 3; j++)
-		buf[i + j] = Math.round((a * c[j] + old * (1 - a) * buf[i + j]) / alpha);
-	buf[i + 3] = Math.round(255 * alpha);
-}
 function ramps(l, y) {
 	for (let i = 1; i < l.length; i++) {
 		const [u, a] = l[i - 1],
@@ -56,17 +24,6 @@ function ramps(l, y) {
 		if (y <= v) return mix(a, b, (y - u) / (v - u));
 	}
 	return color(l.at(-1)[1]);
-}
-function rect(x, y, w, h, c, a) {
-	for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) pixel(x + i, y + j, c, a);
-}
-async function save(name, width = W, height = H) {
-	const output = fileURLToPath(new URL(`../src/assets/railway/${name}.png`, import.meta.url));
-	await sharp(buf, { raw: { channels: 4, height: H, width: W } })
-		.extract({ height, left: 0, top: 0, width })
-		.png({ colours: 256, dither: 0, palette: true })
-		.toFile(output);
-	buf.fill(0);
 }
 const sky = [
 	[0, "080e17"],
@@ -458,7 +415,7 @@ for (let x = 0; x < W; x++) {
 }
 for (let y = 120; y < 144; y++) rect(0, y, W, 1, "060909", ((y - 119) / 24) ** 1.5);
 for (let y = 0; y < 17; y++) for (let x = 0; x < W; x++) pixel(x, y, "080e17", (1 - y / 17) ** 2);
-await save("valley");
+await save("railway/valley");
 
 // A separate layer so that carriages pass behind these pines.
 seed = 994;
@@ -474,14 +431,9 @@ for (const [x, y, h] of [
 	[884, 103, 53],
 ])
 	pine(x, y, h, "070f1b", "20364a");
-await save("pines");
+await save("railway/pines");
 
 // Express. Each row is a scanline. Periods leave the backdrop untouched.
-function stamp(x, y, rows, palette) {
-	rows.forEach((row, j) => {
-		for (let i = 0; i < row.length; i++) if (row[i] !== ".") pixel(x + i, y + j, palette[row[i]]);
-	});
-}
 const paint = {
 	a: "32b2b0",
 	b: "12283a",
@@ -567,11 +519,11 @@ glow(183, 12, 7, "ffcc65", 0.48);
 rect(0, 7, 2, 6, paint.b);
 rect(0, 10, 2, 2, "fb5b49");
 glow(1, 10, 4, "ff592e", 0.62);
-await save("express", 214, 19);
+await save("railway/express", 214, 19);
 
 // The hover light follows the exact outline of the resting beam.
 headlight(0, 0.85);
-await save("beam", 29, 19);
+await save("railway/beam", 29, 19);
 
 seed = 648;
 for (let i = 0; i < 87; i++) {
@@ -585,7 +537,7 @@ for (let i = 0; i < 87; i++) {
 		pixel(x, y, c, 0.68);
 	}
 }
-await save("stars", 512, 144);
+await save("railway/stars", 512, 144);
 
 // Two frames of a colour light signal, red on the left, green on the right.
 for (let j = 0; j <= 1; j++) {
@@ -611,7 +563,7 @@ for (let j = 0; j <= 1; j++) {
 		}
 	}
 }
-await save("signal", 18, 24);
+await save("railway/signal", 18, 24);
 
 // Twinkles brighten existing stars without moving them.
 glow(5, 5, 5, "87d8ff", 0.55);
@@ -621,7 +573,7 @@ for (const offset of [-2, -1, 1, 2]) {
 	pixel(5, 5 + offset, "eafaff", strength);
 }
 pixel(5, 5, "fffbdd");
-await save("spark", 11, 11);
+await save("railway/spark", 11, 11);
 
 // Render at each native size so no pixels go missing on small screens.
 // Five panels: back orbit, front orbit with star cores, then one glint per star.
@@ -663,5 +615,5 @@ for (const width of [96, 120, 160]) {
 		if (r >= 3) rect(cx - 1, y - 1, 3, 3, tint);
 		pixel(cx, y, "ffffee");
 	}
-	await save(`orbit-${width}`, width * 5, height);
+	await save(`railway/orbit-${width}`, width * 5, height);
 }

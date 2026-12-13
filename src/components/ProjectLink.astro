@@ -1,0 +1,119 @@
+---
+import Ext from "@/components/Ext.astro";
+
+interface Props {
+	label?: string;
+	repo: string;
+	stars?: number;
+}
+
+const { label, repo, stars } = Astro.props;
+const [owner, name] = repo.split("/");
+const count = stars?.toLocaleString("en-US");
+---
+
+<Ext
+	aria-label={stars === undefined
+		? undefined
+		: `${label ?? repo}, ${count} GitHub ${stars === 1 ? "star" : "stars"}`}
+	class="project-link"
+	href={`https://github.com/${repo}`}
+>
+	<span class="repo-name">{!label && <span class="owner">{owner}/</span>}{label ?? name}</span>
+	<span aria-hidden="true" class="repo-meta">
+		{count !== undefined && <span class="star-count">{count}</span>}
+	</span>
+</Ext>
+
+<style is:global>
+	.project-link {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		min-height: 30px;
+	}
+	.project-link .repo-name {
+		overflow-wrap: anywhere;
+		background: linear-gradient(var(--cyan), var(--cyan)) no-repeat left / 0% 100%;
+	}
+	.project-link .owner {
+		display: inline-block;
+		color: var(--soft);
+		font-weight: 400;
+	}
+	.project-link .repo-meta {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--ink);
+		font: 12px/1 var(--mono);
+		letter-spacing: 0;
+		opacity: 0;
+	}
+	.project-link .repo-meta::before {
+		content: "";
+		width: 15px;
+		height: 15px;
+		background: currentColor;
+		mask: url("../assets/marks/github.svg") center / contain no-repeat;
+	}
+	.project-link .star-count {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+	}
+	.project-link .star-count::before {
+		content: "";
+		width: 13px;
+		height: 13px;
+		background: url("../assets/projects/star.svg") center / contain no-repeat;
+	}
+	@container (max-width: 312px) {
+		.project-link {
+			gap: 4px;
+		}
+		.project-link .repo-name {
+			letter-spacing: -0.015em;
+		}
+		.project-link .repo-meta {
+			gap: 4px;
+			font-size: 11px;
+		}
+		.project-link .repo-meta::before {
+			width: 13px;
+			height: 13px;
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.project-link .repo-name {
+			transition:
+				background-size var(--d-fast) var(--ease-out),
+				color var(--d-quick);
+		}
+		.project-link .repo-meta {
+			transition: opacity var(--d-quick);
+		}
+	}
+	.project-link:focus-visible .repo-meta {
+		opacity: 1;
+	}
+	@media (hover: hover) {
+		.project-link:hover .repo-name {
+			background-size: 100% 100%;
+			color: #000;
+			text-decoration-color: transparent;
+		}
+		.project-link:hover .owner {
+			color: inherit;
+		}
+		.project-link:hover .repo-meta {
+			opacity: 1;
+		}
+	}
+	@media (hover: none) {
+		.project-link .repo-meta {
+			opacity: 0.85;
+		}
+	}
+</style>

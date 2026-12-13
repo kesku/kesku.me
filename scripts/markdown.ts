@@ -130,7 +130,8 @@ function toBlocks(main: Node): Block[] {
 		if (heading) {
 			flush();
 			const text = squash(node.attrs["aria-label"] ?? textOf(node));
-			blocks.push({ list: false, text: `${"#".repeat(Number(heading[1]))} ${text}` });
+			const href = find(node, (child) => child.tag === "a")?.attrs.href;
+			blocks.push({ list: false, text: `${"#".repeat(Number(heading[1]))} ${link(text, href)}` });
 			return;
 		}
 		if (classes(node).includes("contact")) {
