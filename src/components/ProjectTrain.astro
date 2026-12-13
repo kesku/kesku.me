@@ -1,0 +1,123 @@
+---
+import express from "@/assets/railway/express.png";
+---
+
+<button aria-label="Send the train down the track" class="track" disabled type="button">
+	<img alt="" height={express.height} src={express.src} width={express.width} />
+</button>
+
+<style>
+	.track {
+		/* Leave space for the whole train and signal, even on a phone. */
+		--stop: calc((100% - 224px) * 0.8);
+		--arrival: 3.2s;
+		position: relative;
+		display: block;
+		width: 100%;
+		height: 48px;
+		appearance: none;
+		overflow: clip;
+	}
+	.track:disabled {
+		cursor: default;
+	}
+	.track::before {
+		content: "";
+		position: absolute;
+		inset: auto 0 4px;
+		height: 4px;
+		border-block: 1px solid #314357;
+		background: repeating-linear-gradient(90deg, #223141 0 2px, transparent 2px 7px);
+	}
+	.track::after {
+		content: "";
+		position: absolute;
+		bottom: 8px;
+		left: calc(var(--stop) + 207px);
+		width: 9px;
+		height: 24px;
+		background: url("../assets/railway/signal.png") left / 200% 100%;
+		image-rendering: pixelated;
+	}
+	.track.running:not(.arriving)::after {
+		background-position: right;
+		filter: drop-shadow(0 0 3px #50ffce66);
+	}
+	img {
+		position: absolute;
+		bottom: 6px;
+		left: var(--stop);
+		image-rendering: pixelated;
+		pointer-events: none;
+	}
+	.track:enabled:is(:hover, :focus-visible):not(.running, .arriving) img {
+		filter: brightness(1.2);
+	}
+	@media (max-width: 720px) {
+		.track {
+			--arrival: 2.2s;
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.track.waiting img {
+			left: -214px;
+		}
+		.track.arriving img {
+			animation: arrive var(--arrival) cubic-bezier(0.17, 0.35, 0.48, 1);
+		}
+		.track.running:not(.arriving) img {
+			animation: round-trip calc(var(--arrival) * 1.5) ease-in;
+		}
+	}
+	@keyframes arrive {
+		from {
+			left: -214px;
+		}
+	}
+	@keyframes round-trip {
+		33% {
+			left: 100%;
+			animation-timing-function: step-end;
+		}
+		33.01% {
+			left: -214px;
+			animation-timing-function: cubic-bezier(0.17, 0.35, 0.48, 1);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.track.running img {
+			animation: light 900ms ease-in-out;
+		}
+		@keyframes light {
+			50% {
+				filter: brightness(1.4);
+			}
+		}
+	}
+</style>
+
+<script>
+	const track = document.querySelector<HTMLButtonElement>(".track");
+	if (track) {
+		track.disabled = false;
+		const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+		track.classList.add("waiting");
+		const observer = new IntersectionObserver(([entry]) => {
+			if (!entry.isIntersecting) return;
+			observer.disconnect();
+			track.classList.remove("waiting");
+			if (motion.matches) track.classList.add("arriving");
+		});
+		observer.observe(track);
+		track.addEventListener("click", () => {
+			track.classList.add("running");
+		});
+		track.addEventListener("animationend", () => {
+			// A tap during the first arrival queues a trip from the signal.
+			track.classList.remove(track.classList.contains("arriving") ? "arriving" : "running");
+		});
+		motion.addEventListener("change", () => {
+			track.classList.remove("arriving", "running");
+		});
+	}
+</script>

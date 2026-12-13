@@ -9,14 +9,17 @@ import { markdownPath } from "../../scripts/markdown";
 import "../styles/global.css";
 
 interface Props {
+	description?: string;
 	/** Content pages get a Markdown twin at build time; pages like the 404 do not. */
 	markdown?: boolean;
 	title?: string;
 }
 
-const { markdown = true, title } = Astro.props;
+const { description = siteConfig.description, markdown = true, title } = Astro.props;
 
-const pageTitle = `${title ?? siteConfig.handle} • ${siteConfig.title}`;
+const pageTitle = title
+	? `${title} • ${siteConfig.title}`
+	: `${siteConfig.title} • Developer experience at Exa`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const imageURL = new URL(portrait.src, Astro.site);
 ---
@@ -40,12 +43,12 @@ const imageURL = new URL(portrait.src, Astro.site);
 		<link as="font" crossorigin href={switzer} rel="preload" type="font/woff2" />
 
 		<meta content={pageTitle} name="title" />
-		<meta content={siteConfig.description} name="description" />
+		<meta content={description} name="description" />
 		<meta content={siteConfig.author} name="author" />
 
 		<meta content="website" property="og:type" />
 		<meta content={pageTitle} property="og:title" />
-		<meta content={siteConfig.description} property="og:description" />
+		<meta content={description} property="og:description" />
 		<meta content={canonicalURL} property="og:url" />
 		<meta content={siteConfig.title} property="og:site_name" />
 		<meta content={siteConfig.lang.replace("-", "_")} property="og:locale" />

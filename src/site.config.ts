@@ -3,11 +3,11 @@ const xHandle = "yoimnotkesku";
 export const siteConfig = {
 	author: "Kes",
 	description:
-		"Kes (kesku). I make computers do stuff. Self-taught dev from the UK and train enjoyer.",
+		"I’m Kes (kesku), a self-taught developer from the UK. I work on SDKs, docs and MCP at Exa. Previously at Perplexity. Big fan of trains.",
 	email: "admin@kesku.me",
 	handle: "kesku",
 	lang: "en-GB",
-	title: "Call me Kes!",
+	title: "Kes (kesku)",
 	x: { handle: `@${xHandle}`, href: `https://x.com/${xHandle}` },
 };
 

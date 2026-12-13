@@ -47,6 +47,29 @@ Releases and failed candidates are retained for inspection; this small site has
 no automatic deletion job. Tests use temporary sites and a loopback HTTP server:
 `python3 -m unittest discover -s tests -p 'test_deploy.py' -v`.
 
+## Public routes
+
+The static release includes the home page and `/projects/`. Update the page’s
+date in `astro.config.ts` when its content changes. The build generates the
+sitemap, `/index.md`, `/projects.md` and `/llms.txt`.
+
+The workflow publishes files only. To enable the routing changes, back up the
+active kesku.me Nginx configuration and compare it with [docs/nginx.conf](docs/nginx.conf).
+Keep host-specific settings. Replace any combined redirect for `about` and
+`projects`, remove the fallback to `/index.html` for missing files and include
+the Markdown map in the HTTP context. Run `nginx -t` before reloading Nginx.
+After both changes are in place, check the origin and the public tunnel.
+
+```sh
+python3 tests/check_routes.py http://127.0.0.1
+python3 tests/check_routes.py https://kesku.me
+```
+
+On 2026-12-13 the public sitemap listed one page, missing paths returned 200
+and Markdown requests returned HTML. After release, expect two canonical pages,
+404s for missing paths and Markdown on both pages. Repeat the public check
+two weeks after deployment.
+
 ## Local development
 
 ```bash
