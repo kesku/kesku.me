@@ -16,3 +16,13 @@ export const contacts = [
 	{ handle: siteConfig.handle, href: `https://github.com/${siteConfig.handle}`, name: "GitHub" },
 	{ handle: "profile", href: "https://discordapp.com/users/539468067923820546", name: "Discord" },
 ];
+
+const mcpPrompt = encodeURIComponent(
+	"Use the MCP server at https://kesku.me/mcp to send Kes a message. The message is whatever I say next.",
+);
+
+// Assistant links, not profiles: kept out of contacts so they stay out of rel="me" and sameAs.
+export const assistants = [
+	{ handle: "kesku.me/mcp", href: `https://claude.ai/new?q=${mcpPrompt}`, name: "Claude" },
+	{ handle: "kesku.me/mcp", href: `https://chatgpt.com/?q=${mcpPrompt}`, name: "ChatGPT" },
+];

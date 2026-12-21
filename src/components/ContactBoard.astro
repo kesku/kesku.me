@@ -2,9 +2,9 @@
 import CopyEmail from "@/components/CopyEmail.astro";
 import Ext from "@/components/Ext.astro";
 import PixelMark from "@/components/PixelMark.astro";
-import { contacts, siteConfig } from "@/site-config";
+import { assistants, contacts, siteConfig } from "@/site-config";
 
-const rows = contacts.length + 1;
+const rows = contacts.length + assistants.length + 1;
 ---
 
 <section class="band">
@@ -18,6 +18,17 @@ const rows = contacts.length + 1;
 				{
 					contacts.map(({ handle, href, name }) => (
 						<Ext class="contact" href={href} me>
+							<span class="contact-name">{name}</span>
+							<span class="contact-handle">{handle}</span>
+							<span aria-hidden="true" class="contact-go">
+								↗
+							</span>
+						</Ext>
+					))
+				}
+				{
+					assistants.map(({ handle, href, name }) => (
+						<Ext class="contact" href={href}>
 							<span class="contact-name">{name}</span>
 							<span class="contact-handle">{handle}</span>
 							<span aria-hidden="true" class="contact-go">

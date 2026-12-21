@@ -229,6 +229,7 @@ export function markdownTwins(): AstroIntegration {
 					`# ${siteConfig.author} (${siteConfig.handle})`,
 					`> ${siteConfig.description}`,
 					`## Pages\n\n${entries.join("\n")}`,
+					"## Message Kes\n\n- [MCP server](https://kesku.me/mcp): Streamable HTTP. Call `send_message`, then wait for the `message.reply` event or call `check_replies`.",
 				];
 				await writeFile(new URL("./llms.txt", dir), `${llms.join("\n\n")}\n`);
 			},
