@@ -41,6 +41,19 @@ const rows = contacts.length + assistants.length + 1;
 					<span class="contact-name">Email</span>
 					<span class="contact-handle">{siteConfig.email}</span>
 				</CopyEmail>
+				<details class="mcp-setup">
+					<summary>MCP setup for Claude and ChatGPT</summary>
+					<p>Add <code>https://kesku.me/mcp</code> as a custom server before opening a chat.</p>
+					<p>
+						In Claude, open Customize → Connectors → Add → Custom → Web. Enter the server URL and
+						choose No sign in.
+					</p>
+					<p>
+						In ChatGPT on the web, open Plugins → + → Add custom MCP server. Enter the server URL
+						and select no authentication. OpenAI documents this option for eligible Business,
+						Enterprise, and Edu workspaces.
+					</p>
+				</details>
 			</div>
 			<PixelMark label="Kes's pixel mark" />
 		</div>
@@ -79,6 +92,17 @@ const rows = contacts.length + assistants.length + 1;
 	}
 	.board {
 		background: var(--bg);
+	}
+	.mcp-setup {
+		padding: 12px 16px;
+		border-top: 1px solid var(--rule);
+		font-size: 14px;
+	}
+	.mcp-setup summary {
+		cursor: pointer;
+	}
+	.mcp-setup p {
+		margin: 12px 0 0;
 	}
 	.board ::selection {
 		background: var(--cyan);
